@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace WebHamRadioLink
+{
+    /// <summary>Face avant du poste (image reçue) : la souris est rejouée sur les vrais organes de HamRadioLink.</summary>
+    class FaceView : Control
+    {
+        public Image Img; public bool Locked; public Link Lnk;
+        RectangleF dst; bool down; int lastMove;
+        public FaceView() { SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.Selectable, true); BackColor = Color.FromArgb(12, 15, 21); TabStop = false; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(BackColor);
+            Image im = Img;
+            if (im == null)
+            {
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                using (Brush b = new SolidBrush(Color.FromArgb(180, 190, 205))) e.Graphics.DrawString(Status, Font, b, ClientRectangle, sf);
+                dst = RectangleF.Empty; return;
+            }
+            float s = Math.Min(Width / (float)im.Width, Height / (float)im.Height), w = im.Width * s, h = im.Height * s;
+            dst = new RectangleF((Width - w) / 2f, (Height - h) / 2f, w, h);
+            e.Graphics.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            e.Graphics.DrawImage(im, dst);
+            if (Locked) using (Brush b = new SolidBrush(Color.FromArgb(90, 0, 0, 0))) e.Graphics.FillRectangle(b, dst);
+        }
+        public string Status = "Connexion…";
+        protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
+
+        bool Norm(Point p, out float nx, out float ny)
+        {
+            nx = ny = 0; if (dst.Width < 1) return false;
+            nx = (p.X - dst.Left) / dst.Width; ny = (p.Y - dst.Top) / dst.Height;
+            bool inside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+            nx = Math.Max(0f, Math.Min(1f, nx)); ny = Math.Max(0f, Math.Min(1f, ny)); return inside;
+        }
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Focus(); }
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e); if (Locked || Lnk == null || e.Button != MouseButtons.Left) return;
+            float nx, ny; if (Norm(e.Location, out nx, out ny)) { down = true; Capture = true; Lnk.Touch(0, nx, ny, 0); }
+        }
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e); if (!down || Locked || Lnk == null) return;
+            int now = Environment.TickCount; if (now - lastMove < 25) return; lastMove = now;
+            float nx, ny; Norm(e.Location, out nx, out ny); Lnk.Touch(1, nx, ny, 0);
+        }
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e); if (Locked || Lnk == null) return;
+            float nx, ny; bool inside = Norm(e.Location, out nx, out ny);
+            if (e.Button == MouseButtons.Left && down) { down = false; Capture = false; Lnk.Touch(2, nx, ny, 0); }
+            else if (e.Button == MouseButtons.Right && inside) Lnk.Touch(3, nx, ny, 0);
+        }
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e); if (Locked || Lnk == null) return;
+            float nx, ny; if (Norm(e.Location, out nx, out ny)) Lnk.Touch(4, nx, ny, e.Delta > 0 ? 120 : -120);
+        }
+        public void Release() { if (down) { down = false; Capture = false; } }
+    }
+
+    class MainForm : Form
+    {
+        readonly Link link = new Link();
+        readonly FaceView view = new FaceView();
+        readonly ComboBox cbRadio = new ComboBox();
+        readonly Button btnSound = new Button(), btnLock = new Button(), btnSet = new Button(), btnPtt = new Button();
+        readonly Label lbState = new Label();
+        Player player; Recorder rec;
+        bool locked, hasPtt = true, sound, keyed, updating, pttKey, frameBusy;
+        readonly List<string> radioKeys = new List<string>();
+        ContextMenuStrip menu; bool picked;
+
+        public MainForm()
+        {
+            Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026"; BackColor = Color.FromArgb(12, 15, 21); ForeColor = Color.White; KeyPreview = true;
+            ClientSize = new Size(1280, 640); MinimumSize = new Size(640, 360); StartPosition = FormStartPosition.CenterScreen;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            Panel bar = new Panel(); bar.Dock = DockStyle.Top; bar.Height = 46; bar.BackColor = Color.FromArgb(22, 27, 36); Controls.Add(bar);
+            cbRadio.DropDownStyle = ComboBoxStyle.DropDownList; cbRadio.SetBounds(8, 10, 210, 26); cbRadio.TabStop = false; bar.Controls.Add(cbRadio);
+            cbRadio.SelectedIndexChanged += delegate { if (!updating && cbRadio.SelectedIndex >= 0 && cbRadio.SelectedIndex < radioKeys.Count) link.SelectRadio(radioKeys[cbRadio.SelectedIndex]); };
+            sound = Cfg.GetBool("sound", true);
+            Style(btnSound, "Son", 228, 80); btnSound.Click += delegate { sound = !sound; Cfg.SetBool("sound", sound); Cfg.Save(); link.SetAudio(sound); ShowSound(); }; bar.Controls.Add(btnSound);
+            Style(btnLock, "Verrouiller", 316, 100); btnLock.Click += delegate { SetLocked(!locked); }; bar.Controls.Add(btnLock);
+            Style(btnSet, "Réglages", 424, 90); btnSet.Click += delegate { Settings(false); }; bar.Controls.Add(btnSet);
+            lbState.SetBounds(526, 14, 420, 22); lbState.ForeColor = Color.FromArgb(255, 180, 60); lbState.Text = "Non connecté"; bar.Controls.Add(lbState);
+            Style(btnPtt, "PTT (maintenir, ou touche Espace)", 960, 300); btnPtt.BackColor = Color.FromArgb(150, 40, 30); btnPtt.Anchor = AnchorStyles.Top | AnchorStyles.Right; bar.Controls.Add(btnPtt);
+            btnPtt.MouseDown += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) PttOn(); };
+            btnPtt.MouseUp += delegate { PttOff(); }; btnPtt.MouseCaptureChanged += delegate { if (!btnPtt.Capture) PttOff(); };
+            view.Dock = DockStyle.Fill; view.Lnk = link; Controls.Add(view); view.BringToFront();
+            ShowSound();
+
+            link.State += delegate(string s, bool c) { Ui(delegate { lbState.Text = s; lbState.ForeColor = c ? Color.FromArgb(70, 224, 112) : Color.FromArgb(255, 180, 60); view.Status = s; if (!c) { view.Img = null; PttOff(); } view.Invalidate(); }); };
+            link.Frame += OnFrame;
+            link.AudioIn += delegate(byte[] d) { Player p = player; if (p != null) p.Write(d); };
+            link.Info += OnInfo;
+            link.Menu += delegate(string m) { Ui(delegate { ShowMenu(m); }); };
+            link.Error += delegate(string m) { Ui(delegate { lbState.Text = m; lbState.ForeColor = Color.FromArgb(255, 120, 100); }); };
+            link.Keyed += delegate(bool k) { Ui(delegate { keyed = k; btnPtt.BackColor = k ? Color.FromArgb(235, 30, 30) : Color.FromArgb(150, 40, 30); btnPtt.Text = k ? "ÉMISSION" : "PTT (maintenir, ou touche Espace)"; }); };
+            link.TrustAsk = delegate(string fp)
+            {
+                bool yes = false;
+                Invoke(new Action(delegate { yes = MessageBox.Show(this, "Première connexion chiffrée à " + Cfg.Get("host", "") + ".\n\nEmpreinte SHA-256 du certificat du serveur :\n" + fp + "\n\nComparez-la à celle affichée dans HamRadioLink (Serveur > Télécommande Android). Faire confiance à ce serveur ?", "Certificat du serveur", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }));
+                return yes;
+            };
+            Shown += delegate { Start(); };
+            FormClosing += delegate { PttOff(); link.Stop(); try { if (player != null) player.Dispose(); } catch { } };
+            Deactivate += delegate { PttOff(); };
+        }
+
+        void Style(Button b, string t, int x, int w)
+        {
+            b.Text = t; b.SetBounds(x, 8, w, 30); b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = Color.FromArgb(56, 68, 86); b.BackColor = Color.FromArgb(40, 50, 66); b.ForeColor = Color.White; b.TabStop = false;
+        }
+        void Ui(Action a) { try { if (IsHandleCreated) BeginInvoke(a); } catch { } }
+        void ShowSound() { btnSound.Text = sound ? "Son actif" : "Son coupé"; btnSound.BackColor = sound ? Color.FromArgb(30, 110, 60) : Color.FromArgb(40, 50, 66); }
+
+        void Start()
+        {
+            player = new Player();
+            if (Cfg.Get("host", "").Length == 0 || Cfg.Password.Length == 0) { Settings(true); return; }
+            Connect(); AutoUpdate();
+        }
+
+        void Connect()
+        {
+            link.AudioOn = sound; link.Start(Cfg.Get("host", ""), Cfg.GetInt("port", 7820), Cfg.Get("user", ""), Cfg.Password, Cfg.GetBool("tls", false));
+        }
+
+        void Settings(bool first)
+        {
+            using (SettingsForm f = new SettingsForm(first))
+                if (f.ShowDialog(this) == DialogResult.OK) Connect();
+        }
+
+        // ---------------------------------------------------------------- image, infos, menus
+        void OnFrame(byte[] jpg)
+        {
+            if (frameBusy) return; frameBusy = true;
+            try
+            {
+                Bitmap bmp; using (MemoryStream ms = new MemoryStream(jpg)) using (Bitmap tmp = new Bitmap(ms)) bmp = new Bitmap(tmp);
+                Ui(delegate { Image old = view.Img; view.Img = bmp; view.Invalidate(); frameBusy = false; if (old != null) old.Dispose(); });
+            }
+            catch { frameBusy = false; }
+        }
+
+        void OnInfo(Dictionary<string, string> m)
+        {
+            Ui(delegate
+            {
+                updating = true;
+                string key = m.ContainsKey("key") ? m["key"] : "";
+                cbRadio.Items.Clear(); radioKeys.Clear(); int sel = -1;
+                string r = m.ContainsKey("radios") ? m["radios"] : "";
+                if (r.Length > 0) foreach (string it in r.Split('|')) { int i = it.IndexOf(':'); if (i > 0) { if (it.Substring(0, i) == key) sel = radioKeys.Count; radioKeys.Add(it.Substring(0, i)); cbRadio.Items.Add(it.Substring(i + 1)); } }
+                if (sel >= 0) cbRadio.SelectedIndex = sel;
+                updating = false;
+                hasPtt = m.ContainsKey("ptt") && m["ptt"] == "1"; btnPtt.Enabled = hasPtt && !locked;
+                Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026" + (m.ContainsKey("name") && m["name"].Length > 0 ? " — " + m["name"] : "");
+            });
+        }
+
+        void ShowMenu(string text)
+        {
+            if (menu != null) { try { menu.Close(); } catch { } }
+            ContextMenuStrip cm = new ContextMenuStrip(); picked = false; menu = cm; string[] lines = text.Split('\n'); int idx = 0;
+            for (int n = 0; n < lines.Length; n++)
+            {
+                string l = lines[n]; if (l.Length < 2) continue; int id = idx++;
+                ToolStripMenuItem mi = new ToolStripMenuItem(l.Substring(2)); mi.Checked = l[0] == '1'; mi.Enabled = l[1] == '1';
+                mi.Click += delegate { picked = true; link.Pick(id); };
+                cm.Items.Add(mi);
+            }
+            cm.Closed += delegate { BeginInvoke(new Action(delegate { if (!picked) { picked = true; link.Pick(-1); } })); };
+            cm.Show(Cursor.Position);
+        }
+
+        // ---------------------------------------------------------------- verrou, PTT
+        void SetLocked(bool l)
+        {
+            locked = l; view.Locked = l; if (l) PttOff();
+            btnLock.Text = l ? "VERROUILLÉ" : "Verrouiller"; btnLock.BackColor = l ? Color.FromArgb(200, 120, 0) : Color.FromArgb(40, 50, 66);
+            btnPtt.Enabled = hasPtt && !l; btnSound.Enabled = btnSet.Enabled = cbRadio.Enabled = !l; view.Invalidate();
+        }
+
+        void PttOn()
+        {
+            if (locked || !hasPtt || !link.Connected || rec != null) return;
+            Recorder r = new Recorder();
+            if (!r.Start()) { lbState.Text = "Émission impossible : " + r.Problem; lbState.ForeColor = Color.FromArgb(255, 120, 100); return; }
+            r.Data += delegate(byte[] d) { link.Mic(d); };
+            rec = r; link.Ptt(true);
+        }
+
+        void PttOff()
+        {
+            link.Ptt(false);
+            Recorder r = rec; rec = null; if (r != null) { try { r.Dispose(); } catch { } }
+            view.Release();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space && !e.Control && !e.Alt) { e.Handled = e.SuppressKeyPress = true; if (!pttKey) { pttKey = true; PttOn(); } return; }
+            base.OnKeyDown(e);
+        }
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space) { e.Handled = true; if (pttKey) { pttKey = false; PttOff(); } return; }
+            base.OnKeyUp(e);
+        }
+
+        // ---------------------------------------------------------------- mise à jour automatique
+        void AutoUpdate()
+        {
+            if (!Cfg.GetBool("autoupd", false)) return;
+            long last; if (long.TryParse(Cfg.Get("lastchk", "0"), out last) && (DateTime.UtcNow - new DateTime(last, DateTimeKind.Utc)).TotalHours < 6) return;
+            Thread t = new Thread(delegate()
+            {
+                string[] err = { "" }; Updater.Info i = Updater.Check(err); if (i == null) return;
+                Cfg.Set("lastchk", DateTime.UtcNow.Ticks.ToString()); Cfg.Save();
+                if (!Updater.Newer(i.Version, Program.Version)) return;
+                Ui(delegate
+                {
+                    if (MessageBox.Show(this, "La version " + i.Version + " de WebHamRadioLink est disponible.\nLa télécharger et redémarrer maintenant ?", "Mise à jour", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                    Thread d = new Thread(delegate()
+                    {
+                        try { string f = Updater.Download(i, null); Ui(delegate { PttOff(); Updater.Apply(f); }); }
+                        catch (Exception ex) { Ui(delegate { lbState.Text = "Mise à jour : " + ex.Message; }); }
+                    });
+                    d.IsBackground = true; d.Start();
+                });
+            });
+            t.IsBackground = true; t.Start();
+        }
+    }
+}

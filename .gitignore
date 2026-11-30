@@ -1,0 +1,10 @@
+# Sorties de compilation et fichiers locaux (jamais publiés)
+dist/
+_hors-github*/
+*.new
+*.old
+*.exe
+*.zip
+
+# Notes locales de reprise (non publiées)
+REPRISE.md

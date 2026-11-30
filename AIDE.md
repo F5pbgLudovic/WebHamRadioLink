@@ -1,0 +1,36 @@
+# WebHamRadioLink 1.00 — aide (français) — @F5PBG 2026
+
+Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.36 ou plus, à télécharger sur https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) depuis un autre PC, par le réseau local ou **par Internet** : face avant du poste, son de réception, émission.
+
+![Face avant](docs/face-avant.png)
+
+## 1. Côté PC du poste (HamRadioLink)
+1. Bouton **Serveur** > case **Télécommande Android** (c'est le même serveur que pour l'application Android).
+2. **Mot de passe** (6 caractères au moins ; en prendre un long pour Internet) et **identifiant** (facultatif : le laisser vide si l'application Android doit aussi se connecter).
+3. **Accès par Internet chiffré (TLS)** : cocher, port 7822 par défaut. **TLS seulement** : ne pas ouvrir le port en clair (recommandé dès que le PC est joignable depuis Internet ; l'application Android n'y accède alors plus).
+4. La fenêtre affiche l'**empreinte SHA-256 du certificat** (créé automatiquement une fois) : la noter.
+5. Gardez la fenêtre HamRadioLink **ouverte (non réduite)** : le client voit le poste qu'elle affiche.
+6. Son de réception : clic droit sur le volume (AF) > carte son du poste. Émission : clic droit sur PTT > carte son d'émission de ce poste.
+
+## 2. Accès par Internet (box et pare-feu)
+- Sur votre box, **rediriger le port TCP TLS** (7822) vers l'adresse du PC du poste ; ne **jamais** rediriger le port en clair (7820).
+- Une adresse qui change : utiliser un nom d'hôte dynamique (service DynDNS de votre box ou d'un fournisseur).
+- Windows peut demander d'autoriser HamRadioLink dans le pare-feu.
+- Alternative encore plus sûre : ne rien ouvrir et passer par un **VPN** que vous installez vous-même, puis se connecter à l'adresse locale.
+
+## 3. Côté PC distant (WebHamRadioLink)
+1. Télécharger `WebHamRadioLink.exe` dans les *Releases* du dépôt, le lancer (Windows peut afficher un avertissement SmartScreen : le programme n'est pas signé, « Informations complémentaires » puis « Exécuter quand même »).
+2. **Réglages > Connexion** : adresse (ou nom Internet), port (TLS : 7822), identifiant, mot de passe, case **Liaison chiffrée (TLS)**. Enregistrer.
+3. **Première connexion chiffrée** : le programme affiche l'**empreinte** du certificat ; la **comparer à celle de HamRadioLink**, puis répondre Oui. Elle est mémorisée ; si elle change plus tard, la connexion est refusée (bouton « Oublier le certificat mémorisé » si le changement est normal).
+
+## 4. Utilisation
+- **Souris** : clic gauche = clic ; glisser = potentiomètres et curseurs ; **clic droit** = clic droit (verrou d'un organe, menus) ; **molette** = molette (fréquence…). Les menus qui s'ouvriraient sur le PC du poste s'affichent chez vous.
+- **Barre du haut** : choix du **poste** ouvert dans HamRadioLink, **Son** actif/coupé, **Verrouiller** (plus aucune action possible jusqu'au prochain clic), **Réglages**, état de la liaison, **PTT**.
+- **Émettre** : maintenir le bouton PTT **ou la touche Espace** (micro Windows par défaut). Le PTT est **relâché** si l'appui n'est pas renouvelé (1,2 s), si la liaison tombe, si la fenêtre perd le focus ou si le programme se ferme.
+- **Mise à jour** : Réglages > **Mise à jour** : version installée, case automatique (au démarrage, au plus toutes les 6 h : la nouvelle version est téléchargée puis le programme redémarre), **Rechercher**, **Télécharger et installer**. L'ancien exe est gardé en `.old`.
+
+## 5. Sécurité et responsabilité
+Liaison **chiffrée TLS 1.2** + **empreinte vérifiée** + identifiant/mot de passe par défi HMAC-SHA256 (le mot de passe ne circule pas) ; 5 mots de passe faux = adresse **bloquée 10 minutes** ; le mot de passe mémorisé est protégé par Windows. Refusés à distance : éteindre le poste, MENU, Mesure ROS. Vous restez responsable de l'émission à distance selon la réglementation de votre pays (opérateur licencié, surveillance, coupure).
+
+## Limites
+Essais : poste virtuel (TLS, clic, PTT, micro, mise à jour). **Non essayé** : vrai poste à travers Internet, écoute de plusieurs heures ; l'émission reste à valider (commencer sur une charge). L'image est une capture de la fenêtre de HamRadioLink. Un seul poste est visible à la fois (celui affiché), au plus 3 clients.

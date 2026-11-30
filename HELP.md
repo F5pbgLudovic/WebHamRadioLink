@@ -1,0 +1,36 @@
+# WebHamRadioLink 1.00 — help (English) — @F5PBG 2026
+
+**Windows** program that remote-controls **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.36 or later, download from https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) from another PC, over the local network or **over the Internet**: radio front panel, receive audio, transmit.
+
+![Front panel](docs/face-avant.png)
+
+## 1. Radio PC side (HamRadioLink)
+1. **Serveur** (Server) button > **Télécommande Android** (Android remote) box (same server as the Android app).
+2. **Password** (6 characters minimum; use a long one for the Internet) and **identifiant** (user name, optional: leave it empty if the Android app must connect too).
+3. **Accès par Internet chiffré (TLS)** (encrypted Internet access): tick it, port 7822 by default. **TLS seulement** (TLS only): do not open the plain port (recommended as soon as the PC is reachable from the Internet; the Android app then cannot connect).
+4. The window shows the **SHA-256 fingerprint of the certificate** (created automatically once): write it down.
+5. Keep the HamRadioLink window **open (not minimised)**: the client sees the radio it displays.
+6. Receive audio: right-click the volume (AF) knob > the radio's sound card. Transmit: right-click PTT > transmit sound card of that radio.
+
+## 2. Internet access (router and firewall)
+- On your router, **forward the TLS TCP port** (7822) to the radio PC; **never** forward the plain port (7820).
+- Changing address: use a dynamic DNS host name (your router's or a provider's service).
+- Windows may ask to allow HamRadioLink through the firewall.
+- Even safer: open nothing and use a **VPN** you set up yourself, then connect to the local address.
+
+## 3. Remote PC side (WebHamRadioLink)
+1. Download `WebHamRadioLink.exe` from the repository *Releases* and run it (Windows may show a SmartScreen warning: the program is not code-signed, « More info » then « Run anyway »).
+2. **Réglages > Connexion**: address (or Internet name), port (TLS: 7822), user name, password, **Liaison chiffrée (TLS)** box. Save.
+3. **First encrypted connection**: the program shows the certificate **fingerprint**; **compare it with HamRadioLink's**, then answer Yes. It is remembered; if it ever changes the connection is refused (use « Oublier le certificat mémorisé » if the change is expected).
+
+## 4. Use
+- **Mouse**: left click = click; drag = knobs and sliders; **right click** = right click (lock a control, menus); **wheel** = mouse wheel (frequency…). Menus that would open on the radio PC appear on your screen.
+- **Top bar**: choose the **radio** open in HamRadioLink, **Son** (sound) on/off, **Verrouiller** (lock: nothing can be done until the next click), **Réglages** (settings), link status, **PTT**.
+- **Transmit**: hold the PTT button **or the Space bar** (default Windows microphone). PTT is **released** if the press is not renewed (1.2 s), if the link drops, if the window loses focus or if the program closes.
+- **Updates**: Réglages > **Mise à jour**: installed version, automatic box (at start-up, at most every 6 h: the new version is downloaded then the program restarts), **Rechercher** (search), **Télécharger et installer** (download and install). The old exe is kept as `.old`.
+
+## 5. Security and responsibility
+**TLS 1.2** encryption + **verified fingerprint** + user name/password by HMAC-SHA256 challenge (the password never travels); 5 wrong passwords = address **blocked for 10 minutes**; the stored password is protected by Windows. Refused remotely: power off, MENU, SWR measurement. You remain responsible for remote transmission under your country's regulations (licensed operator, supervision, cut-off).
+
+## Limits
+Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Only one radio is visible at a time (the displayed one), at most 3 clients.
