@@ -32,5 +32,8 @@
 ## 5. Security and responsibility
 **TLS 1.2** encryption + **verified fingerprint** + user name/password by HMAC-SHA256 challenge (the password never travels); 5 wrong passwords = address **blocked for 10 minutes**; the stored password is protected by Windows. Refused remotely: power off, MENU, SWR measurement. You remain responsible for remote transmission under your country's regulations (licensed operator, supervision, cut-off).
 
+## See also
+Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink): same HamRadioLink server, plain local network. A user name set in HamRadioLink or the « TLS seulement » (TLS only) option prevent the Android app from connecting (it has no user name or TLS for now).
+
 ## Limits
 Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Only one radio is visible at a time (the displayed one), at most 3 clients.

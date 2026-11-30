@@ -32,5 +32,8 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 ## 5. Sécurité et responsabilité
 Liaison **chiffrée TLS 1.2** + **empreinte vérifiée** + identifiant/mot de passe par défi HMAC-SHA256 (le mot de passe ne circule pas) ; 5 mots de passe faux = adresse **bloquée 10 minutes** ; le mot de passe mémorisé est protégé par Windows. Refusés à distance : éteindre le poste, MENU, Mesure ROS. Vous restez responsable de l'émission à distance selon la réglementation de votre pays (opérateur licencié, surveillance, coupure).
 
+## Voir aussi
+Application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) : même serveur HamRadioLink, réseau local en clair. Un identifiant renseigné dans HamRadioLink ou l'option « TLS seulement » empêchent l'application Android de se connecter (elle n'a ni identifiant ni TLS pour l'instant).
+
 ## Limites
 Essais : poste virtuel (TLS, clic, PTT, micro, mise à jour). **Non essayé** : vrai poste à travers Internet, écoute de plusieurs heures ; l'émission reste à valider (commencer sur une charge). L'image est une capture de la fenêtre de HamRadioLink. Un seul poste est visible à la fois (celui affiché), au plus 3 clients.
