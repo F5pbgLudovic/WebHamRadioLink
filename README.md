@@ -28,7 +28,7 @@ C# 5 / .NET Framework 4 (présent dans Windows), aucune bibliothèque tierce : `
 ## Limites
 Essais : poste virtuel (TLS, clic, PTT, micro, mise à jour). **Non essayé** : vrai poste à travers Internet ; l'émission reste à valider. Vous restez responsable de l'émission à distance selon la réglementation de votre pays.
 
-**Voir aussi** : l'application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) (même serveur HamRadioLink, réseau local, sans TLS).
+**Voir aussi** : l'application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) (même serveur HamRadioLink ; depuis sa version 1.01 elle gère aussi l'identifiant et le TLS).
 
 Licence **GNU GPL v3** — voir [LICENSE](LICENSE) et [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). **73 de F5PBG.**
 
@@ -57,6 +57,6 @@ C# 5 / .NET Framework 4 (included in Windows), no third-party library: `.\build.
 ## Limits
 Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet; transmit still has to be validated. You remain responsible for remote transmission under your country's regulations.
 
-**See also**: the Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) (same HamRadioLink server, local network, no TLS).
+**See also**: the Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) (same HamRadioLink server; since its version 1.01 it also handles the user name and TLS).
 
 **GNU GPL v3** licence — see [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). **73 de F5PBG.**

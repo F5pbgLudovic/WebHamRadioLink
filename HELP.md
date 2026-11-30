@@ -6,8 +6,8 @@
 
 ## 1. Radio PC side (HamRadioLink)
 1. **Serveur** (Server) button > **Télécommande Android** (Android remote) box (same server as the Android app).
-2. **Password** (6 characters minimum; use a long one for the Internet) and **identifiant** (user name, optional: leave it empty if the Android app must connect too).
-3. **Accès par Internet chiffré (TLS)** (encrypted Internet access): tick it, port 7822 by default. **TLS seulement** (TLS only): do not open the plain port (recommended as soon as the PC is reachable from the Internet; the Android app then cannot connect).
+2. **Password** (6 characters minimum; use a long one for the Internet) and **identifiant** (user name, optional).
+3. **Accès par Internet chiffré (TLS)** (encrypted Internet access): tick it, port 7822 by default. **TLS seulement** (TLS only): do not open the plain port (recommended as soon as the PC is reachable from the Internet).
 4. The window shows the **SHA-256 fingerprint of the certificate** (created automatically once): write it down.
 5. Keep the HamRadioLink window **open (not minimised)**: the client sees the radio it displays.
 6. Receive audio: right-click the volume (AF) knob > the radio's sound card. Transmit: right-click PTT > transmit sound card of that radio.
@@ -33,7 +33,7 @@
 **TLS 1.2** encryption + **verified fingerprint** + user name/password by HMAC-SHA256 challenge (the password never travels); 5 wrong passwords = address **blocked for 10 minutes**; the stored password is protected by Windows. Refused remotely: power off, MENU, SWR measurement. You remain responsible for remote transmission under your country's regulations (licensed operator, supervision, cut-off).
 
 ## See also
-Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink): same HamRadioLink server, plain local network. A user name set in HamRadioLink or the « TLS seulement » (TLS only) option prevent the Android app from connecting (it has no user name or TLS for now).
+Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink): same HamRadioLink server and same encrypted link (user name and TLS supported since its version 1.01).
 
 ## Limits
 Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Only one radio is visible at a time (the displayed one), at most 3 clients.

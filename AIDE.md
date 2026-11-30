@@ -6,8 +6,8 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 
 ## 1. Côté PC du poste (HamRadioLink)
 1. Bouton **Serveur** > case **Télécommande Android** (c'est le même serveur que pour l'application Android).
-2. **Mot de passe** (6 caractères au moins ; en prendre un long pour Internet) et **identifiant** (facultatif : le laisser vide si l'application Android doit aussi se connecter).
-3. **Accès par Internet chiffré (TLS)** : cocher, port 7822 par défaut. **TLS seulement** : ne pas ouvrir le port en clair (recommandé dès que le PC est joignable depuis Internet ; l'application Android n'y accède alors plus).
+2. **Mot de passe** (6 caractères au moins ; en prendre un long pour Internet) et **identifiant** (facultatif).
+3. **Accès par Internet chiffré (TLS)** : cocher, port 7822 par défaut. **TLS seulement** : ne pas ouvrir le port en clair (recommandé dès que le PC est joignable depuis Internet ).
 4. La fenêtre affiche l'**empreinte SHA-256 du certificat** (créé automatiquement une fois) : la noter.
 5. Gardez la fenêtre HamRadioLink **ouverte (non réduite)** : le client voit le poste qu'elle affiche.
 6. Son de réception : clic droit sur le volume (AF) > carte son du poste. Émission : clic droit sur PTT > carte son d'émission de ce poste.
@@ -33,7 +33,7 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 Liaison **chiffrée TLS 1.2** + **empreinte vérifiée** + identifiant/mot de passe par défi HMAC-SHA256 (le mot de passe ne circule pas) ; 5 mots de passe faux = adresse **bloquée 10 minutes** ; le mot de passe mémorisé est protégé par Windows. Refusés à distance : éteindre le poste, MENU, Mesure ROS. Vous restez responsable de l'émission à distance selon la réglementation de votre pays (opérateur licencié, surveillance, coupure).
 
 ## Voir aussi
-Application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) : même serveur HamRadioLink, réseau local en clair. Un identifiant renseigné dans HamRadioLink ou l'option « TLS seulement » empêchent l'application Android de se connecter (elle n'a ni identifiant ni TLS pour l'instant).
+Application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink) : même serveur HamRadioLink et même liaison chiffrée (identifiant et TLS pris en charge depuis sa version 1.01).
 
 ## Limites
 Essais : poste virtuel (TLS, clic, PTT, micro, mise à jour). **Non essayé** : vrai poste à travers Internet, écoute de plusieurs heures ; l'émission reste à valider (commencer sur une charge). L'image est une capture de la fenêtre de HamRadioLink. Un seul poste est visible à la fois (celui affiché), au plus 3 clients.
