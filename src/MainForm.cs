@@ -144,6 +144,7 @@ namespace WebHamRadioLink
             ContextMenuStrip cm = new ContextMenuStrip();
             cm.Items.Add("Ampli", null, delegate { link.WinOpen("ampli", true); });
             cm.Items.Add("Moniteur CAT", null, delegate { link.WinOpen("cat", true); });
+            cm.Items.Add("Journal (log)", null, delegate { link.WinOpen("journal", true); });
             cm.Show(btnWin, new Point(0, btnWin.Height));
         }
         void ShowSound() { btnSound.Text = sound ? "Son actif" : "Son coupé"; btnSound.BackColor = sound ? Color.FromArgb(30, 110, 60) : Color.FromArgb(40, 50, 66); }

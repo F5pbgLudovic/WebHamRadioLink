@@ -83,6 +83,11 @@ namespace WebHamRadioLink
         }
         /// <summary>Qualité vidéo : largeur max (0 = réelle), qualité JPEG (0 = automatique selon le débit).</summary>
         public void SetQuality(int maxW, int q) { Send('J', new byte[] { (byte)(maxW >> 8), (byte)maxW, (byte)q }); }
+        /// <summary>Clavier vers une fenêtre (journal, fiche QSO) : texte rejoué, puis touche spéciale (1 Entrée, 2 Tab, 3 Retour arrière, 4 Suppr, 5-8 flèches G/D/H/B, 9 Début, 10 Fin, 11/12 Page haut/bas, 13 Maj+Tab).</summary>
+        public void WinKey(string id, int special, string text)
+        {
+            byte[] t = Encoding.UTF8.GetBytes(text ?? ""); byte[] r = new byte[1 + t.Length]; r[0] = (byte)special; Buffer.BlockCopy(t, 0, r, 1, t.Length); Send('X', IdPlus(id, r));
+        }
         public void WinOpen(string id, bool open) { Send('B', IdPlus(id, new byte[] { (byte)(open ? 1 : 0) })); }
         public void SelectRadio(string key) { Send('R', Encoding.UTF8.GetBytes(key)); }
         public void Pick(int idx) { Send('Q', new byte[] { (byte)(idx >> 24), (byte)(idx >> 16), (byte)(idx >> 8), (byte)idx }); }

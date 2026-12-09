@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -19,6 +19,24 @@ namespace WebHamRadioLink
             sf = new Surface(this); sf.Dock = DockStyle.Fill; Controls.Add(sf);
             FormClosing += delegate(object s, FormClosingEventArgs e) { if (e.CloseReason == CloseReason.UserClosing && lnk.Connected) lnk.WinOpen(Id, false); };
         }
+        static int Special(Keys k)
+        {
+            if ((k & Keys.Control) != 0 || (k & Keys.Alt) != 0) return 0;
+            bool shift = (k & Keys.Shift) != 0; Keys c = k & Keys.KeyCode;
+            switch (c)
+            {
+                case Keys.Enter: return 1; case Keys.Tab: return shift ? 13 : 2; case Keys.Back: return 3; case Keys.Delete: return 4;
+                case Keys.Left: return 5; case Keys.Right: return 6; case Keys.Up: return 7; case Keys.Down: return 8;
+                case Keys.Home: return 9; case Keys.End: return 10; case Keys.PageUp: return 11; case Keys.PageDown: return 12;
+            }
+            return 0;
+        }
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            int sp = Special(keyData);
+            if (sp != 0 && sf.ContainsFocus && (IsLocked == null || !IsLocked())) { if (lnk.Connected) lnk.WinKey(Id, sp, ""); return true; }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
         public void SetFrame(byte[] jpg)
         {
             if (busy) return; busy = true;
@@ -37,7 +55,7 @@ namespace WebHamRadioLink
         class Surface : Control
         {
             public Image Img; readonly WinForm o; RectangleF dst; bool down; int lastMove;
-            public Surface(WinForm f) { o = f; SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true); BackColor = Color.FromArgb(12, 15, 21); }
+            public Surface(WinForm f) { o = f; SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.Selectable, true); TabStop = false; BackColor = Color.FromArgb(12, 15, 21); }
             protected override void OnPaint(PaintEventArgs e)
             {
                 e.Graphics.Clear(BackColor); Image im = Img; if (im == null) { dst = RectangleF.Empty; return; }
@@ -53,6 +71,11 @@ namespace WebHamRadioLink
             }
             bool Lock { get { return o.IsLocked != null && o.IsLocked(); } }
             protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Focus(); }
+            protected override void OnKeyPress(KeyPressEventArgs e)
+            {
+                base.OnKeyPress(e); if (Lock || e.KeyChar < 32 || !o.lnk.Connected) return;
+                e.Handled = true; o.lnk.WinKey(o.Id, 0, e.KeyChar.ToString());
+            }
             protected override void OnMouseDown(MouseEventArgs e)
             { base.OnMouseDown(e); if (Lock || e.Button != MouseButtons.Left) return; float x, y; if (Norm(e.Location, out x, out y)) { down = true; Capture = true; o.lnk.WinTouch(o.Id, 0, x, y, 0); } }
             protected override void OnMouseMove(MouseEventArgs e)

@@ -1,5 +1,12 @@
 ﻿# Historique des versions
 
+## 1.04 — 2026-12-09
+
+- **Télécommande du journal (log)** : menu « Fenêtres » > « Journal (log) » ouvre le journal sur le PC de HamRadioLink et l'affiche ; la fiche de contact s'affiche aussi quand elle est ouverte. Les frappes au clavier (texte, Entrée, Tab, Retour arrière, Suppr, flèches, Début/Fin, Page haut/bas) sont envoyées à la fenêtre active. Le journal reste sur le PC de HamRadioLink : rien n'est stocké sur le PC distant.
+- Attention : Suppr ou Entrée dans la liste des contacts agissent comme devant le PC (suppression, ouverture d'un contact).
+- Nécessite HamRadioLink **1.90** ou plus pour le journal ; avec un serveur plus ancien le reste fonctionne comme en 1.03.
+- Pas encore essayé sur un vrai journal.
+
 ## 1.03 — 2026-12-09
 
 - **Fenêtres annexes de HamRadioLink** : ampli (panneau et gestion), moniteur CAT, menu, égaliseur de micro s'affichent dans des fenêtres flottantes du PC distant et se commandent à la souris (clic, clic droit, molette). Bouton « Fenêtres » pour ouvrir l'ampli ou le moniteur CAT. Le journal s'affiche mais n'est jamais fermé à distance ; la zone de saisie du moniteur CAT reste refusée.
