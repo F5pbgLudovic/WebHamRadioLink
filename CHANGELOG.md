@@ -1,5 +1,11 @@
 ﻿# Historique des versions
 
+## 1.05 — 2026-12-09
+
+- **Touche Échap** envoyée aux fenêtres distantes (fermer un dialogue, annuler).
+- Avec HamRadioLink **1.93** ou plus, toutes les fenêtres du programme s'affichent et se commandent à distance (réglages, affichage, journal, boîtes de message, fenêtres Ouvrir / Enregistrer sous) ; chacune ouvre une fenêtre flottante sur le PC distant. Avec un serveur plus ancien, le comportement reste celui de la 1.04.
+- Pas encore essayé sur de vrais dialogues de fichiers ; les sélecteurs de fichiers de Windows peuvent ne pas réagir à tous les clics.
+
 ## 1.04 — 2026-12-09
 
 - **Télécommande du journal (log)** : menu « Fenêtres » > « Journal (log) » ouvre le journal sur le PC de HamRadioLink et l'affiche ; la fiche de contact s'affiche aussi quand elle est ouverte. Les frappes au clavier (texte, Entrée, Tab, Retour arrière, Suppr, flèches, Début/Fin, Page haut/bas) sont envoyées à la fenêtre active. Le journal reste sur le PC de HamRadioLink : rien n'est stocké sur le PC distant.

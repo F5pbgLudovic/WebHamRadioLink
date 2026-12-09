@@ -27,7 +27,7 @@ namespace WebHamRadioLink
             {
                 case Keys.Enter: return 1; case Keys.Tab: return shift ? 13 : 2; case Keys.Back: return 3; case Keys.Delete: return 4;
                 case Keys.Left: return 5; case Keys.Right: return 6; case Keys.Up: return 7; case Keys.Down: return 8;
-                case Keys.Home: return 9; case Keys.End: return 10; case Keys.PageUp: return 11; case Keys.PageDown: return 12;
+                case Keys.Escape: return 14; case Keys.Home: return 9; case Keys.End: return 10; case Keys.PageUp: return 11; case Keys.PageDown: return 12;
             }
             return 0;
         }
