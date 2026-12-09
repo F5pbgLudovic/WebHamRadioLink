@@ -5,5 +5,5 @@ using System.Reflection;
 [assembly: AssemblyCompany("F5PBG")]
 [assembly: AssemblyProduct("WebHamRadioLink")]
 [assembly: AssemblyCopyright("© F5PBG 2026 — GPL v3")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]

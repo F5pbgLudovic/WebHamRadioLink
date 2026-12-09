@@ -49,7 +49,7 @@ namespace WebHamRadioLink
 
     static class Program
     {
-        public const string Version = "1.01";
+        public const string Version = "1.02";
         public const string Repo = "F5pbgLudovic/WebHamRadioLink";
 
         [STAThread]

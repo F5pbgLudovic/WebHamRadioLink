@@ -50,7 +50,7 @@ namespace WebHamRadioLink
             {
                 buf[i] = Marshal.AllocHGlobal(SZ); hdr[i] = Marshal.AllocHGlobal(hs);
                 Wave.WAVEHDR w = new Wave.WAVEHDR(); w.lpData = buf[i]; w.dwBufferLength = SZ; w.dwFlags = 0; Marshal.StructureToPtr(w, hdr[i], false);
-                Wave.waveOutPrepareHeader(h, hdr[i], hs); w.dwFlags = Wave.WHDR_DONE; Marshal.StructureToPtr(w, hdr[i], false);
+                Wave.waveOutPrepareHeader(h, hdr[i], hs); w = (Wave.WAVEHDR)Marshal.PtrToStructure(hdr[i], typeof(Wave.WAVEHDR)); w.dwFlags |= Wave.WHDR_DONE; Marshal.StructureToPtr(w, hdr[i], false);   // garder WHDR_PREPARED, sinon waveOutWrite refuse
             }
             open = true;
         }
