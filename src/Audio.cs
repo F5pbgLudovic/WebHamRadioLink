@@ -39,11 +39,12 @@ namespace WebHamRadioLink
         const int N = 10, SZ = 640;
         IntPtr h; readonly IntPtr[] hdr = new IntPtr[N], buf = new IntPtr[N]; int next; readonly object lk = new object(); bool open;
         public bool Volume0;
+        public int OpenErr; public long Packets, Bytes, Dropped, WriteErr; public int Peak;   // diagnostic du son : lecture ouverte ? paquets reçus, jetés, erreurs, niveau crête (0-32767)
 
         public Player()
         {
             Wave.WAVEFORMATEX f = Wave.Fmt();
-            if (Wave.waveOutOpen(out h, Wave.WAVE_MAPPER, ref f, IntPtr.Zero, IntPtr.Zero, 0) != 0) return;
+            OpenErr = Wave.waveOutOpen(out h, Wave.WAVE_MAPPER, ref f, IntPtr.Zero, IntPtr.Zero, 0); if (OpenErr != 0) return;
             int hs = Marshal.SizeOf(typeof(Wave.WAVEHDR));
             for (int i = 0; i < N; i++)
             {
@@ -57,6 +58,7 @@ namespace WebHamRadioLink
         public void Write(byte[] d)
         {
             if (!open || d == null) return;
+            Packets++; Bytes += d.Length; for (int q = 0; q + 1 < d.Length; q += 2) { int v = Math.Abs((int)(short)(d[q] | (d[q + 1] << 8))); if (v > Peak) Peak = v; }
             lock (lk)
             {
                 int hs = Marshal.SizeOf(typeof(Wave.WAVEHDR));
@@ -64,12 +66,12 @@ namespace WebHamRadioLink
                 {
                     int len = Math.Min(SZ, d.Length - off), idx = -1;
                     for (int k = 0; k < N; k++) { int j = (next + k) % N; Wave.WAVEHDR w = (Wave.WAVEHDR)Marshal.PtrToStructure(hdr[j], typeof(Wave.WAVEHDR)); if ((w.dwFlags & Wave.WHDR_DONE) != 0) { idx = j; break; } }
-                    if (idx < 0) return;       // file pleine : on jette
+                    if (idx < 0) { Dropped++; return; }       // file pleine : on jette
                     next = (idx + 1) % N;
                     Marshal.Copy(d, off, buf[idx], len);
                     if (Volume0) for (int z = 0; z < len; z++) Marshal.WriteByte(buf[idx], z, 0);
                     Wave.WAVEHDR hh = (Wave.WAVEHDR)Marshal.PtrToStructure(hdr[idx], typeof(Wave.WAVEHDR)); hh.dwBufferLength = (uint)len; hh.dwFlags &= ~(uint)Wave.WHDR_DONE; Marshal.StructureToPtr(hh, hdr[idx], false);
-                    Wave.waveOutWrite(h, hdr[idx], hs);
+                    if (Wave.waveOutWrite(h, hdr[idx], hs) != 0) WriteErr++;
                 }
             }
         }

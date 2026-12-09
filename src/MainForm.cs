@@ -112,6 +112,14 @@ namespace WebHamRadioLink
                 Invoke(new Action(delegate { yes = MessageBox.Show(this, "Première connexion chiffrée à " + Cfg.Get("host", "") + ".\n\nEmpreinte SHA-256 du certificat du serveur :\n" + fp + "\n\nComparez-la à celle affichée dans HamRadioLink (Serveur > Télécommande Android). Faire confiance à ce serveur ?", "Certificat du serveur", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }));
                 return yes;
             };
+            System.Windows.Forms.Timer diag = new System.Windows.Forms.Timer(); diag.Interval = 1000;
+            diag.Tick += delegate
+            {
+                Player p = player; if (p == null) return;
+                string t = p.OpenErr != 0 ? "SORTIE AUDIO NON OUVERTE (erreur " + p.OpenErr + ")" : "reçu " + p.Packets + " paquets, niveau " + (p.Peak * 100 / 32767) + " %, jetés " + p.Dropped + ", erreurs " + p.WriteErr;
+                p.Peak = 0; Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026 — son : " + (sound ? t : "coupé");
+            };
+            diag.Start();
             Shown += delegate { Start(); };
             FormClosing += delegate { PttOff(); link.Stop(); try { if (player != null) player.Dispose(); } catch { } };
             Deactivate += delegate { PttOff(); };
