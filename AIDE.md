@@ -37,3 +37,4 @@ Application Android [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHam
 
 ## Limites
 Essais : poste virtuel (TLS, clic, PTT, micro, mise à jour). **Non essayé** : vrai poste à travers Internet, écoute de plusieurs heures ; l'émission reste à valider (commencer sur une charge). L'image est une capture de la fenêtre de HamRadioLink. Un seul poste est visible à la fois (celui affiché), au plus 3 clients.
+- **Diagnostic du son** : la barre de titre de la fenêtre affiche chaque seconde « son : reçu N paquets, niveau X %, jetés, erreurs ». Pas de son ? Si les paquets n'augmentent pas, le son n'arrive pas (carte son du poste non choisie dans HamRadioLink) ; si « erreurs » monte ou « SORTIE AUDIO NON OUVERTE » s'affiche, c'est la sortie audio de Windows de ce PC.

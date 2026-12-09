@@ -37,3 +37,4 @@ Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLin
 
 ## Limits
 Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Only one radio is visible at a time (the displayed one), at most 3 clients.
+- **Sound diagnostic**: the window title shows every second "son : reçu N paquets, niveau X %, jetés, erreurs" (packets received, peak level, dropped, errors). No sound? If the packet count does not grow, no sound arrives (receive sound card not chosen in HamRadioLink); if "erreurs" grows or "SORTIE AUDIO NON OUVERTE" shows, the problem is this PC's Windows audio output.
