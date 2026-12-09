@@ -1,4 +1,11 @@
-# Historique des versions
+﻿# Historique des versions
+
+## 1.03 — 2026-12-09
+
+- **Fenêtres annexes de HamRadioLink** : ampli (panneau et gestion), moniteur CAT, menu, égaliseur de micro s'affichent dans des fenêtres flottantes du PC distant et se commandent à la souris (clic, clic droit, molette). Bouton « Fenêtres » pour ouvrir l'ampli ou le moniteur CAT. Le journal s'affiche mais n'est jamais fermé à distance ; la zone de saisie du moniteur CAT reste refusée.
+- **Vidéo en pleine résolution, adaptative** : bouton « Vidéo » = auto (le serveur adapte résolution et qualité au débit mesuré), pleine (taille réelle) ou réduite (800 px). Le réglage est mémorisé.
+- Ces deux fonctions nécessitent HamRadioLink **1.89** ou plus ; avec un serveur plus ancien le programme fonctionne comme avant.
+- Essais : serveur HamRadioLink 1.89 sur poste virtuel (copie isolée) ; pas encore essayé sur une vraie liaison lente.
 
 ## 1.00 — 2026-11-30
 

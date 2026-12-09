@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -73,12 +73,13 @@ namespace WebHamRadioLink
         readonly Link link = new Link();
         readonly FaceView view = new FaceView();
         readonly ComboBox cbRadio = new ComboBox();
-        readonly Button btnSound = new Button(), btnLock = new Button(), btnSet = new Button(), btnPtt = new Button();
+        readonly Button btnSound = new Button(), btnLock = new Button(), btnSet = new Button(), btnWin = new Button(), btnQual = new Button(), btnPtt = new Button();
         readonly Label lbState = new Label();
         Player player; Recorder rec;
         bool locked, hasPtt = true, sound, keyed, updating, pttKey, frameBusy;
         readonly List<string> radioKeys = new List<string>();
         ContextMenuStrip menu; bool picked;
+        readonly Dictionary<string, WinForm> wins = new Dictionary<string, WinForm>(); bool winsOn, resOn, winSrv; int qual;
 
         public MainForm()
         {
@@ -92,17 +93,22 @@ namespace WebHamRadioLink
             Style(btnSound, "Son", 228, 80); btnSound.Click += delegate { sound = !sound; Cfg.SetBool("sound", sound); Cfg.Save(); link.SetAudio(sound); ShowSound(); }; bar.Controls.Add(btnSound);
             Style(btnLock, "Verrouiller", 316, 100); btnLock.Click += delegate { SetLocked(!locked); }; bar.Controls.Add(btnLock);
             Style(btnSet, "Réglages", 424, 90); btnSet.Click += delegate { Settings(false); }; bar.Controls.Add(btnSet);
-            lbState.SetBounds(526, 14, 420, 22); lbState.ForeColor = Color.FromArgb(255, 180, 60); lbState.Text = "Non connecté"; bar.Controls.Add(lbState);
+            Style(btnWin, "Fenêtres", 522, 90); btnWin.Visible = false; btnWin.Click += delegate { WinMenu(); }; bar.Controls.Add(btnWin);
+            qual = Cfg.GetInt("quality", 0); Style(btnQual, "", 618, 120); btnQual.Click += delegate { qual = (qual + 1) % 3; Cfg.Set("quality", qual.ToString()); Cfg.Save(); ShowQual(); SendQual(); }; bar.Controls.Add(btnQual); ShowQual();
+            lbState.SetBounds(746, 14, 210, 22); lbState.ForeColor = Color.FromArgb(255, 180, 60); lbState.Text = "Non connecté"; bar.Controls.Add(lbState);
             Style(btnPtt, "PTT (maintenir, ou touche Espace)", 960, 300); btnPtt.BackColor = Color.FromArgb(150, 40, 30); btnPtt.Anchor = AnchorStyles.Top | AnchorStyles.Right; bar.Controls.Add(btnPtt);
             btnPtt.MouseDown += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) PttOn(); };
             btnPtt.MouseUp += delegate { PttOff(); }; btnPtt.MouseCaptureChanged += delegate { if (!btnPtt.Capture) PttOff(); };
             view.Dock = DockStyle.Fill; view.Lnk = link; Controls.Add(view); view.BringToFront();
             ShowSound();
 
-            link.State += delegate(string s, bool c) { Ui(delegate { lbState.Text = s; lbState.ForeColor = c ? Color.FromArgb(70, 224, 112) : Color.FromArgb(255, 180, 60); view.Status = s; if (!c) { view.Img = null; PttOff(); } view.Invalidate(); }); };
+            link.State += delegate(string s, bool c) { Ui(delegate { lbState.Text = s; lbState.ForeColor = c ? Color.FromArgb(70, 224, 112) : Color.FromArgb(255, 180, 60); view.Status = s; if (!c) { view.Img = null; winsOn = false; resOn = false; PttOff(); } view.Invalidate(); }); };
             link.Frame += OnFrame;
             link.AudioIn += delegate(byte[] d) { Player p = player; if (p != null) p.Write(d); };
             link.Info += OnInfo;
+            link.WinList += delegate(string t) { Ui(delegate { WinList(t); }); };
+            link.WinFrame += delegate(string id, byte[] j) { Ui(delegate { WinFrame(id, j); }); };
+            link.WinClosed += delegate(string id) { Ui(delegate { WinForm w; if (wins.TryGetValue(id, out w)) { wins.Remove(id); w.Tag = "srv"; w.Close(); } }); };
             link.Menu += delegate(string m) { Ui(delegate { ShowMenu(m); }); };
             link.Error += delegate(string m) { Ui(delegate { lbState.Text = m; lbState.ForeColor = Color.FromArgb(255, 120, 100); }); };
             link.Keyed += delegate(bool k) { Ui(delegate { keyed = k; btnPtt.BackColor = k ? Color.FromArgb(235, 30, 30) : Color.FromArgb(150, 40, 30); btnPtt.Text = k ? "ÉMISSION" : "PTT (maintenir, ou touche Espace)"; }); };
@@ -130,6 +136,16 @@ namespace WebHamRadioLink
             b.Text = t; b.SetBounds(x, 8, w, 30); b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = Color.FromArgb(56, 68, 86); b.BackColor = Color.FromArgb(40, 50, 66); b.ForeColor = Color.White; b.TabStop = false;
         }
         void Ui(Action a) { try { if (IsHandleCreated) BeginInvoke(a); } catch { } }
+        static readonly string[] QualNames = { "Vidéo : auto", "Vidéo : pleine", "Vidéo : réduite" };
+        void ShowQual() { btnQual.Text = QualNames[qual]; }
+        void SendQual() { if (!resOn) return; if (qual == 0) link.SetQuality(0, 0); else if (qual == 1) link.SetQuality(0, 85); else link.SetQuality(800, 50); }
+        void WinMenu()
+        {
+            ContextMenuStrip cm = new ContextMenuStrip();
+            cm.Items.Add("Ampli", null, delegate { link.WinOpen("ampli", true); });
+            cm.Items.Add("Moniteur CAT", null, delegate { link.WinOpen("cat", true); });
+            cm.Show(btnWin, new Point(0, btnWin.Height));
+        }
         void ShowSound() { btnSound.Text = sound ? "Son actif" : "Son coupé"; btnSound.BackColor = sound ? Color.FromArgb(30, 110, 60) : Color.FromArgb(40, 50, 66); }
 
         void Start()
@@ -173,9 +189,32 @@ namespace WebHamRadioLink
                 if (r.Length > 0) foreach (string it in r.Split('|')) { int i = it.IndexOf(':'); if (i > 0) { if (it.Substring(0, i) == key) sel = radioKeys.Count; radioKeys.Add(it.Substring(0, i)); cbRadio.Items.Add(it.Substring(i + 1)); } }
                 if (sel >= 0) cbRadio.SelectedIndex = sel;
                 updating = false;
+                if (m.ContainsKey("wins") && m["wins"] == "1" && !winsOn) { winsOn = true; link.SetWins(true); }
+                winSrv = m.ContainsKey("wins") && m["wins"] == "1"; btnWin.Visible = winSrv;
+                if (m.ContainsKey("res") && m["res"] == "1" && !resOn) { resOn = true; SendQual(); }
                 hasPtt = m.ContainsKey("ptt") && m["ptt"] == "1"; btnPtt.Enabled = hasPtt && !locked;
                 Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026" + (m.ContainsKey("name") && m["name"].Length > 0 ? " — " + m["name"] : "");
             });
+        }
+
+        // ---------------------------------------------------------------- fenêtres annexes (ampli, journal, etc.), si le serveur les gère
+        string Title(string id) { string t; return titles.TryGetValue(id, out t) ? t : id; }
+        readonly Dictionary<string, string> titles = new Dictionary<string, string>();
+        void WinList(string text)
+        {
+            foreach (string l in text.Split('\n')) { int i = l.IndexOf('\t'); if (l.Length > 0) { if (i > 0) titles[l.Substring(0, i)] = l.Substring(i + 1); else titles[l] = l; } }
+        }
+        void WinFrame(string id, byte[] jpg)
+        {
+            WinForm w;
+            if (!wins.TryGetValue(id, out w))
+            {
+                w = new WinForm(id, Title(id), link); w.Owner = this; w.IsLocked = delegate { return locked; };
+                w.FormClosed += delegate { if (wins.ContainsKey(id) && wins[id] == w) wins.Remove(id); };
+                wins[id] = w; w.Location = new Point(Left + 40 + 30 * wins.Count, Top + 80 + 30 * wins.Count); w.Show(this);
+            }
+            else if (titles.ContainsKey(id) && !w.Text.StartsWith(Title(id))) w.Text = Title(id) + " — HamRadioLink";
+            w.SetFrame(jpg);
         }
 
         void ShowMenu(string text)

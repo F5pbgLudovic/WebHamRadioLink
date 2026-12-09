@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -25,6 +25,9 @@ namespace WebHamRadioLink
         public event Action<string> Menu;                    // menu à afficher : lignes « cc libellé » (coché, actif)
         public event Action<string> Error;
         public event Action<bool> Keyed;
+        public event Action<string, byte[]> WinFrame;        // fenêtre annexe (id, JPEG)
+        public event Action<string> WinClosed;
+        public event Action<string> WinList;                 // lignes « id<TAB>titre »
         public Func<string, bool> TrustAsk;                  // première connexion TLS : demander de faire confiance à cette empreinte
 
         string host, user, pw; int port; bool tls;
@@ -69,6 +72,18 @@ namespace WebHamRadioLink
             Buffer.BlockCopy(BitConverter.GetBytes(nx), 0, b, 1, 4); Buffer.BlockCopy(BitConverter.GetBytes(ny), 0, b, 5, 4);
             b[9] = (byte)(delta >> 8); b[10] = (byte)delta; Send('T', b);
         }
+        static byte[] IdPlus(string id, byte[] rest) { byte[] b = Encoding.UTF8.GetBytes(id); byte[] m = new byte[1 + b.Length + (rest == null ? 0 : rest.Length)]; m[0] = (byte)b.Length; Buffer.BlockCopy(b, 0, m, 1, b.Length); if (rest != null) Buffer.BlockCopy(rest, 0, m, 1 + b.Length, rest.Length); return m; }
+        /// <summary>Active (ou non) les fenêtres annexes : ampli, journal, etc.</summary>
+        public void SetWins(bool on) { Send('W', new byte[] { (byte)(on ? 1 : 0) }); }
+        public void WinTouch(string id, int act, float nx, float ny, int delta)
+        {
+            byte[] b = new byte[11]; b[0] = (byte)act;
+            Buffer.BlockCopy(BitConverter.GetBytes(nx), 0, b, 1, 4); Buffer.BlockCopy(BitConverter.GetBytes(ny), 0, b, 5, 4);
+            b[9] = (byte)(delta >> 8); b[10] = (byte)delta; Send('N', IdPlus(id, b));
+        }
+        /// <summary>Qualité vidéo : largeur max (0 = réelle), qualité JPEG (0 = automatique selon le débit).</summary>
+        public void SetQuality(int maxW, int q) { Send('J', new byte[] { (byte)(maxW >> 8), (byte)maxW, (byte)q }); }
+        public void WinOpen(string id, bool open) { Send('B', IdPlus(id, new byte[] { (byte)(open ? 1 : 0) })); }
         public void SelectRadio(string key) { Send('R', Encoding.UTF8.GetBytes(key)); }
         public void Pick(int idx) { Send('Q', new byte[] { (byte)(idx >> 24), (byte)(idx >> 16), (byte)(idx >> 8), (byte)idx }); }
         public void SetAudio(bool on) { AudioOn = on; Send('A', new byte[] { (byte)(on ? 1 : 0) }); }
@@ -191,6 +206,9 @@ namespace WebHamRadioLink
                         foreach (string line in Encoding.UTF8.GetString(d).Split('\n')) { int i = line.IndexOf('='); if (i > 0) m[line.Substring(0, i)] = line.Substring(i + 1); }
                         Raise(Info, m); break;
                     }
+                case 'G': if (d.Length > 1 && d.Length > 1 + d[0]) { int l = d[0]; byte[] j = new byte[d.Length - 1 - l]; Buffer.BlockCopy(d, 1 + l, j, 0, j.Length); string id = Encoding.UTF8.GetString(d, 1, l); Action<string, byte[]> h = WinFrame; if (h != null) { try { h(id, j); } catch { } } } break;
+                case 'D': Raise(WinClosed, Encoding.UTF8.GetString(d)); break;
+                case 'L': Raise(WinList, Encoding.UTF8.GetString(d)); break;
                 case 'U': Raise(Menu, Encoding.UTF8.GetString(d)); break;
                 case 'E': Raise(Error, Encoding.UTF8.GetString(d)); break;
                 case 'T': Raise(Keyed, d.Length > 0 && d[0] == (byte)'1'); break;
