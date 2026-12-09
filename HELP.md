@@ -20,7 +20,7 @@
 
 ## 3. Remote PC side (WebHamRadioLink)
 1. Download `WebHamRadioLink.exe` from the repository *Releases* and run it (Windows may show a SmartScreen warning: the program is not code-signed, « More info » then « Run anyway »).
-2. **Réglages > Connexion**: address (or Internet name), port (TLS: 7822), user name, password, **Liaison chiffrée (TLS)** box. Save.
+2. **Settings > Connection** (labels shown in French below are translated in your language): address (or Internet name), port (TLS: 7822), user name, password, **encrypted link (TLS)** box, **Langue / Language** (23 languages, applied at next start; on first launch the Windows language if supported, otherwise English). Save.
 3. **First encrypted connection**: the program shows the certificate **fingerprint**; **compare it with HamRadioLink's**, then answer Yes. It is remembered; if it ever changes the connection is refused (use « Oublier le certificat mémorisé » if the change is expected).
 
 ## 4. Use

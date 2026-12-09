@@ -25,7 +25,7 @@ namespace WebHamRadioLink
                 catch (WebException we)
                 {
                     HttpWebResponse r = we.Response as HttpWebResponse;
-                    err[0] = r != null && r.StatusCode == HttpStatusCode.NotFound ? "aucune version publiée" : we.Message; return null;
+                    err[0] = r != null && r.StatusCode == HttpStatusCode.NotFound ? Tr.T("aucune version publiée") : we.Message; return null;
                 }
                 Dictionary<string, object> j = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
                 Info i = new Info();
@@ -37,7 +37,7 @@ namespace WebHamRadioLink
                         Dictionary<string, object> a = (Dictionary<string, object>)o;
                         if (Convert.ToString(a["name"]).EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { i.Url = Convert.ToString(a["browser_download_url"]); i.Size = Convert.ToInt64(a["size"]); break; }
                     }
-                if (i.Version.Length == 0 || string.IsNullOrEmpty(i.Url)) { err[0] = "release sans fichier .exe"; return null; }
+                if (i.Version.Length == 0 || string.IsNullOrEmpty(i.Url)) { err[0] = Tr.T("release sans fichier .exe"); return null; }
                 return i;
             }
             catch (Exception e) { err[0] = e.Message; return null; }
@@ -66,7 +66,7 @@ namespace WebHamRadioLink
                 long total = rs.ContentLength > 0 ? rs.ContentLength : info.Size, done = 0; byte[] b = new byte[32768]; int n;
                 while ((n = src.Read(b, 0, b.Length)) > 0) { fs.Write(b, 0, n); done += n; if (progress != null) progress(done, total); }
             }
-            if (new FileInfo(dst).Length < 20000) { File.Delete(dst); throw new Exception("fichier téléchargé trop petit"); }
+            if (new FileInfo(dst).Length < 20000) { File.Delete(dst); throw new Exception(Tr.T("fichier téléchargé trop petit")); }
             return dst;
         }
 

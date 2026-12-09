@@ -120,7 +120,7 @@ namespace WebHamRadioLink
             if (known == fp) return true;
             if (known.Length > 0)
             {
-                Raise(Error, "Le certificat du serveur a changé (empreinte différente de celle mémorisée). Connexion refusée. Si c'est normal, oubliez le certificat dans Réglages.");
+                Raise(Error, Tr.T("Le certificat du serveur a changé (empreinte différente de celle mémorisée). Connexion refusée. Si c'est normal, oubliez le certificat dans Réglages."));
                 fatal = true; return false;
             }
             Func<string, bool> ask = TrustAsk;
@@ -138,10 +138,10 @@ namespace WebHamRadioLink
                 TcpClient tc = null; Thread wr = null;
                 try
                 {
-                    St("Connexion à " + host + ":" + port + " …", false);
+                    St(Tr.F("Connexion à {0}:{1} …", host, port), false);
                     tc = new TcpClient();
                     IAsyncResult ar = tc.BeginConnect(host, port, null, null);
-                    if (!ar.AsyncWaitHandle.WaitOne(6000)) throw new Exception("délai dépassé");
+                    if (!ar.AsyncWaitHandle.WaitOne(6000)) throw new Exception(Tr.T("délai dépassé"));
                     tc.EndConnect(ar); tc.NoDelay = true;
                     Stream s = tc.GetStream();
                     if (tls)
@@ -159,14 +159,14 @@ namespace WebHamRadioLink
                     {
                         ReadExact(s, hd, 5);
                         int n = (hd[1] << 24) | (hd[2] << 16) | (hd[3] << 8) | hd[4];
-                        if (n < 0 || n > 8 << 20) throw new Exception("message invalide");
+                        if (n < 0 || n > 8 << 20) throw new Exception(Tr.T("message invalide"));
                         byte[] d = new byte[n]; if (n > 0) ReadExact(s, d, n);
                         Handle((char)hd[0], d);
                     }
                 }
                 catch (Exception ex)
                 {
-                    if (run) St("Déconnecté : " + (ex.Message ?? ex.GetType().Name), false);
+                    if (run) St(Tr.T("Déconnecté") + " : " + (ex.Message ?? ex.GetType().Name), false);
                 }
                 Connected = false; pttDown = false;
                 try { if (tc != null) tc.Close(); } catch { }
@@ -179,7 +179,7 @@ namespace WebHamRadioLink
 
         static void ReadExact(Stream s, byte[] b, int n)
         {
-            int o = 0; while (o < n) { int k = s.Read(b, o, n - o); if (k <= 0) throw new IOException("liaison fermée"); o += k; }
+            int o = 0; while (o < n) { int k = s.Read(b, o, n - o); if (k <= 0) throw new IOException(Tr.T("liaison fermée")); o += k; }
         }
 
         byte[] nonce;
@@ -198,7 +198,7 @@ namespace WebHamRadioLink
                         break;
                     }
                 case 'O':
-                    St("Connecté — " + Encoding.UTF8.GetString(d), true);
+                    St(Tr.T("Connecté") + " — " + Encoding.UTF8.GetString(d), true);
                     Send('A', new byte[] { (byte)(AudioOn ? 1 : 0) }); if (!VideoOn) Send('V', new byte[] { 0 });
                     break;
                 case 'X':

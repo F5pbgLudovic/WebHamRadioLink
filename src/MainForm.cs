@@ -31,7 +31,7 @@ namespace WebHamRadioLink
             e.Graphics.DrawImage(im, dst);
             if (Locked) using (Brush b = new SolidBrush(Color.FromArgb(90, 0, 0, 0))) e.Graphics.FillRectangle(b, dst);
         }
-        public string Status = "Connexion…";
+        public string Status = Tr.T("Connexion…");
         protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
 
         bool Norm(Point p, out float nx, out float ny)
@@ -90,13 +90,13 @@ namespace WebHamRadioLink
             cbRadio.DropDownStyle = ComboBoxStyle.DropDownList; cbRadio.SetBounds(8, 10, 210, 26); cbRadio.TabStop = false; bar.Controls.Add(cbRadio);
             cbRadio.SelectedIndexChanged += delegate { if (!updating && cbRadio.SelectedIndex >= 0 && cbRadio.SelectedIndex < radioKeys.Count) link.SelectRadio(radioKeys[cbRadio.SelectedIndex]); };
             sound = Cfg.GetBool("sound", true);
-            Style(btnSound, "Son", 228, 80); btnSound.Click += delegate { sound = !sound; Cfg.SetBool("sound", sound); Cfg.Save(); link.SetAudio(sound); ShowSound(); }; bar.Controls.Add(btnSound);
-            Style(btnLock, "Verrouiller", 316, 100); btnLock.Click += delegate { SetLocked(!locked); }; bar.Controls.Add(btnLock);
-            Style(btnSet, "Réglages", 424, 90); btnSet.Click += delegate { Settings(false); }; bar.Controls.Add(btnSet);
-            Style(btnWin, "Fenêtres", 522, 90); btnWin.Visible = false; btnWin.Click += delegate { WinMenu(); }; bar.Controls.Add(btnWin);
+            Style(btnSound, Tr.T("Son"), 228, 80); btnSound.Click += delegate { sound = !sound; Cfg.SetBool("sound", sound); Cfg.Save(); link.SetAudio(sound); ShowSound(); }; bar.Controls.Add(btnSound);
+            Style(btnLock, Tr.T("Verrouiller"), 316, 100); btnLock.Click += delegate { SetLocked(!locked); }; bar.Controls.Add(btnLock);
+            Style(btnSet, Tr.T("Réglages"), 424, 90); btnSet.Click += delegate { Settings(false); }; bar.Controls.Add(btnSet);
+            Style(btnWin, Tr.T("Fenêtres"), 522, 90); btnWin.Visible = false; btnWin.Click += delegate { WinMenu(); }; bar.Controls.Add(btnWin);
             qual = Cfg.GetInt("quality", 0); Style(btnQual, "", 618, 120); btnQual.Click += delegate { qual = (qual + 1) % 3; Cfg.Set("quality", qual.ToString()); Cfg.Save(); ShowQual(); SendQual(); }; bar.Controls.Add(btnQual); ShowQual();
-            lbState.SetBounds(746, 14, 210, 22); lbState.ForeColor = Color.FromArgb(255, 180, 60); lbState.Text = "Non connecté"; bar.Controls.Add(lbState);
-            Style(btnPtt, "PTT (maintenir, ou touche Espace)", 960, 300); btnPtt.BackColor = Color.FromArgb(150, 40, 30); btnPtt.Anchor = AnchorStyles.Top | AnchorStyles.Right; bar.Controls.Add(btnPtt);
+            lbState.SetBounds(746, 14, 210, 22); lbState.ForeColor = Color.FromArgb(255, 180, 60); lbState.Text = Tr.T("Non connecté"); bar.Controls.Add(lbState);
+            Style(btnPtt, Tr.T("PTT (maintenir, ou touche Espace)"), 960, 300); btnPtt.BackColor = Color.FromArgb(150, 40, 30); btnPtt.Anchor = AnchorStyles.Top | AnchorStyles.Right; bar.Controls.Add(btnPtt);
             btnPtt.MouseDown += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) PttOn(); };
             btnPtt.MouseUp += delegate { PttOff(); }; btnPtt.MouseCaptureChanged += delegate { if (!btnPtt.Capture) PttOff(); };
             view.Dock = DockStyle.Fill; view.Lnk = link; Controls.Add(view); view.BringToFront();
@@ -111,19 +111,19 @@ namespace WebHamRadioLink
             link.WinClosed += delegate(string id) { Ui(delegate { WinForm w; if (wins.TryGetValue(id, out w)) { wins.Remove(id); w.Tag = "srv"; w.Close(); } }); };
             link.Menu += delegate(string m) { Ui(delegate { ShowMenu(m); }); };
             link.Error += delegate(string m) { Ui(delegate { lbState.Text = m; lbState.ForeColor = Color.FromArgb(255, 120, 100); }); };
-            link.Keyed += delegate(bool k) { Ui(delegate { keyed = k; btnPtt.BackColor = k ? Color.FromArgb(235, 30, 30) : Color.FromArgb(150, 40, 30); btnPtt.Text = k ? "ÉMISSION" : "PTT (maintenir, ou touche Espace)"; }); };
+            link.Keyed += delegate(bool k) { Ui(delegate { keyed = k; btnPtt.BackColor = k ? Color.FromArgb(235, 30, 30) : Color.FromArgb(150, 40, 30); btnPtt.Text = k ? Tr.T("ÉMISSION") : Tr.T("PTT (maintenir, ou touche Espace)"); }); };
             link.TrustAsk = delegate(string fp)
             {
                 bool yes = false;
-                Invoke(new Action(delegate { yes = MessageBox.Show(this, "Première connexion chiffrée à " + Cfg.Get("host", "") + ".\n\nEmpreinte SHA-256 du certificat du serveur :\n" + fp + "\n\nComparez-la à celle affichée dans HamRadioLink (Serveur > Télécommande Android). Faire confiance à ce serveur ?", "Certificat du serveur", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }));
+                Invoke(new Action(delegate { yes = MessageBox.Show(this, Tr.F("Première connexion chiffrée à {0}.\n\nEmpreinte SHA-256 du certificat du serveur :\n{1}\n\nComparez-la à celle affichée dans HamRadioLink (Serveur > Télécommande Android). Faire confiance à ce serveur ?", Cfg.Get("host", ""), fp), Tr.T("Certificat du serveur"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }));
                 return yes;
             };
             System.Windows.Forms.Timer diag = new System.Windows.Forms.Timer(); diag.Interval = 1000;
             diag.Tick += delegate
             {
                 Player p = player; if (p == null) return;
-                string t = p.OpenErr != 0 ? "SORTIE AUDIO NON OUVERTE (erreur " + p.OpenErr + ")" : "reçu " + p.Packets + " paquets, niveau " + (p.Peak * 100 / 32767) + " %, jetés " + p.Dropped + ", erreurs " + p.WriteErr;
-                p.Peak = 0; Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026 — son : " + (sound ? t : "coupé");
+                string t = p.OpenErr != 0 ? Tr.F("SORTIE AUDIO NON OUVERTE (erreur {0})", p.OpenErr) : Tr.F("reçu {0} paquets, niveau {1} %, jetés {2}, erreurs {3}", p.Packets, p.Peak * 100 / 32767, p.Dropped, p.WriteErr);
+                p.Peak = 0; Text = "WebHamRadioLink " + Program.Version + " @F5PBG 2026 — " + Tr.T("son") + " : " + (sound ? t : Tr.T("coupé"));
             };
             diag.Start();
             Shown += delegate { Start(); };
@@ -136,18 +136,18 @@ namespace WebHamRadioLink
             b.Text = t; b.SetBounds(x, 8, w, 30); b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = Color.FromArgb(56, 68, 86); b.BackColor = Color.FromArgb(40, 50, 66); b.ForeColor = Color.White; b.TabStop = false;
         }
         void Ui(Action a) { try { if (IsHandleCreated) BeginInvoke(a); } catch { } }
-        static readonly string[] QualNames = { "Vidéo : auto", "Vidéo : pleine", "Vidéo : réduite" };
+        static readonly string[] QualNames = { Tr.T("Vidéo : auto"), Tr.T("Vidéo : pleine"), Tr.T("Vidéo : réduite") };
         void ShowQual() { btnQual.Text = QualNames[qual]; }
         void SendQual() { if (!resOn) return; if (qual == 0) link.SetQuality(0, 0); else if (qual == 1) link.SetQuality(0, 85); else link.SetQuality(800, 50); }
         void WinMenu()
         {
             ContextMenuStrip cm = new ContextMenuStrip();
-            cm.Items.Add("Ampli", null, delegate { link.WinOpen("ampli", true); });
-            cm.Items.Add("Moniteur CAT", null, delegate { link.WinOpen("cat", true); });
-            cm.Items.Add("Journal (log)", null, delegate { link.WinOpen("journal", true); });
+            cm.Items.Add(Tr.T("Ampli"), null, delegate { link.WinOpen("ampli", true); });
+            cm.Items.Add(Tr.T("Moniteur CAT"), null, delegate { link.WinOpen("cat", true); });
+            cm.Items.Add(Tr.T("Journal (log)"), null, delegate { link.WinOpen("journal", true); });
             cm.Show(btnWin, new Point(0, btnWin.Height));
         }
-        void ShowSound() { btnSound.Text = sound ? "Son actif" : "Son coupé"; btnSound.BackColor = sound ? Color.FromArgb(30, 110, 60) : Color.FromArgb(40, 50, 66); }
+        void ShowSound() { btnSound.Text = sound ? Tr.T("Son actif") : Tr.T("Son coupé"); btnSound.BackColor = sound ? Color.FromArgb(30, 110, 60) : Color.FromArgb(40, 50, 66); }
 
         void Start()
         {
@@ -237,7 +237,7 @@ namespace WebHamRadioLink
         void SetLocked(bool l)
         {
             locked = l; view.Locked = l; if (l) PttOff();
-            btnLock.Text = l ? "VERROUILLÉ" : "Verrouiller"; btnLock.BackColor = l ? Color.FromArgb(200, 120, 0) : Color.FromArgb(40, 50, 66);
+            btnLock.Text = l ? Tr.T("VERROUILLÉ") : Tr.T("Verrouiller"); btnLock.BackColor = l ? Color.FromArgb(200, 120, 0) : Color.FromArgb(40, 50, 66);
             btnPtt.Enabled = hasPtt && !l; btnSound.Enabled = btnSet.Enabled = cbRadio.Enabled = !l; view.Invalidate();
         }
 
@@ -245,7 +245,7 @@ namespace WebHamRadioLink
         {
             if (locked || !hasPtt || !link.Connected || rec != null) return;
             Recorder r = new Recorder();
-            if (!r.Start()) { lbState.Text = "Émission impossible : " + r.Problem; lbState.ForeColor = Color.FromArgb(255, 120, 100); return; }
+            if (!r.Start()) { lbState.Text = Tr.T("Émission impossible") + " : " + r.Problem; lbState.ForeColor = Color.FromArgb(255, 120, 100); return; }
             r.Data += delegate(byte[] d) { link.Mic(d); };
             rec = r; link.Ptt(true);
         }
@@ -280,11 +280,11 @@ namespace WebHamRadioLink
                 if (!Updater.Newer(i.Version, Program.Version)) return;
                 Ui(delegate
                 {
-                    if (MessageBox.Show(this, "La version " + i.Version + " de WebHamRadioLink est disponible.\nLa télécharger et redémarrer maintenant ?", "Mise à jour", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                    if (MessageBox.Show(this, Tr.F("La version {0} de WebHamRadioLink est disponible.\nLa télécharger et redémarrer maintenant ?", i.Version), Tr.T("Mise à jour"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                     Thread d = new Thread(delegate()
                     {
                         try { string f = Updater.Download(i, null); Ui(delegate { PttOff(); Updater.Apply(f); }); }
-                        catch (Exception ex) { Ui(delegate { lbState.Text = "Mise à jour : " + ex.Message; }); }
+                        catch (Exception ex) { Ui(delegate { lbState.Text = Tr.T("Mise à jour") + " : " + ex.Message; }); }
                     });
                     d.IsBackground = true; d.Start();
                 });

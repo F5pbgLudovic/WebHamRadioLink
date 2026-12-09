@@ -9,6 +9,7 @@
 ## Fonctions
 - **Face avant fidèle** : clic, glisser (potentiomètres), clic droit (verrou, menus), molette (fréquence…) ; les menus du PC du poste s'affichent chez vous.
 - **Toutes les fenêtres de HamRadioLink** (ampli, moniteur CAT, **journal (log)**, réglages, boîtes de message, Ouvrir / Enregistrer sous) en fenêtres flottantes, souris + **clavier** ; le journal reste sur le PC du poste (HamRadioLink 1.93 ou plus).
+- **Interface en 23 langues** (choix dans Réglages > Connexion)
 - **Vidéo pleine résolution adaptative** au débit (auto / pleine / réduite).
 - **Son de réception** et **émission** (bouton PTT maintenu ou touche Espace, micro Windows) ; PTT **relâché** si la liaison tombe, si l'appui n'est pas renouvelé (1,2 s), si la fenêtre perd le focus ; **verrou** de la fenêtre.
 - **Internet sécurisé** : liaison **TLS 1.2**, certificat vérifié par son **empreinte SHA-256** (comparée à celle de HamRadioLink à la première connexion), **identifiant + mot de passe** par défi HMAC-SHA256 (le mot de passe ne circule jamais), 5 essais faux = adresse bloquée 10 minutes, mot de passe mémorisé protégé par Windows.
@@ -44,6 +45,7 @@ Licence **GNU GPL v3** — voir [LICENSE](LICENSE) et [THIRD-PARTY-NOTICES.md](T
 ## Features
 - **Faithful front panel**: click, drag (knobs), right click (lock, menus), wheel (frequency…); the radio PC's menus appear on your screen.
 - **All HamRadioLink windows** (amplifier, CAT monitor, **log book**, settings, message boxes, Open / Save as) as floating windows, mouse + **keyboard**; the log book stays on the radio PC (HamRadioLink 1.93 or later).
+- **Interface in 23 languages** (Settings > Connection)
 - **Full-resolution video adapting to the throughput** (auto / full / reduced).
 - **Receive audio** and **transmit** (hold the PTT button or the Space bar, Windows microphone); PTT **released** if the link drops, if the press is not renewed (1.2 s), if the window loses focus; window **lock**.
 - **Secure Internet**: **TLS 1.2** link, certificate checked by its **SHA-256 fingerprint** (compared with HamRadioLink's at first connection), **user name + password** by HMAC-SHA256 challenge (the password never travels), 5 wrong tries = address blocked for 10 minutes, stored password protected by Windows.

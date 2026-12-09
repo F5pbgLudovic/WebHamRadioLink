@@ -20,7 +20,7 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 
 ## 3. Côté PC distant (WebHamRadioLink)
 1. Télécharger `WebHamRadioLink.exe` dans les *Releases* du dépôt, le lancer (Windows peut afficher un avertissement SmartScreen : le programme n'est pas signé, « Informations complémentaires » puis « Exécuter quand même »).
-2. **Réglages > Connexion** : adresse (ou nom Internet), port (TLS : 7822), identifiant, mot de passe, case **Liaison chiffrée (TLS)**. Enregistrer.
+2. **Réglages > Connexion** : adresse (ou nom Internet), port (TLS : 7822), identifiant, mot de passe, case **Liaison chiffrée (TLS)**, **Langue / Language** (23 langues, appliquée au prochain démarrage ; au premier lancement : langue de Windows si gérée, sinon anglais). Enregistrer.
 3. **Première connexion chiffrée** : le programme affiche l'**empreinte** du certificat ; la **comparer à celle de HamRadioLink**, puis répondre Oui. Elle est mémorisée ; si elle change plus tard, la connexion est refusée (bouton « Oublier le certificat mémorisé » si le changement est normal).
 
 ## 4. Utilisation

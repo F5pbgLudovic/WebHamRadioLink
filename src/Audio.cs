@@ -103,7 +103,7 @@ namespace WebHamRadioLink
         {
             Wave.WAVEFORMATEX f = Wave.Fmt(); ev = CreateEvent(IntPtr.Zero, false, false, null);
             int r = Wave.waveInOpen(out h, Wave.WAVE_MAPPER, ref f, ev, IntPtr.Zero, Wave.CALLBACK_EVENT);
-            if (r != 0) { Problem = "micro indisponible (code " + r + ")"; return false; }
+            if (r != 0) { Problem = Tr.F("micro indisponible (code {0})", r); return false; }
             int hs = Marshal.SizeOf(typeof(Wave.WAVEHDR));
             for (int i = 0; i < N; i++)
             {

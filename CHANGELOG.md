@@ -1,4 +1,8 @@
-﻿# Historique des versions
+# Historique des versions
+
+## 1.06 — 2026-12-09
+
+- **Interface multilingue** comme HamRadioLink : 23 langues (français, anglais, allemand, espagnol, italien, néerlandais, portugais, polonais, tchèque, slovaque, slovène, croate, hongrois, roumain, bulgare, grec, suédois, danois, norvégien, finnois, estonien, letton, lituanien). Choix dans Réglages > Connexion > Langue, appliqué au prochain démarrage ; au premier lancement, langue de Windows si gérée, sinon anglais.
 
 ## 1.05 — 2026-12-09
 
