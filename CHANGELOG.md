@@ -20,6 +20,14 @@
 - Ces deux fonctions nécessitent HamRadioLink **1.89** ou plus ; avec un serveur plus ancien le programme fonctionne comme avant.
 - Essais : serveur HamRadioLink 1.89 sur poste virtuel (copie isolée) ; pas encore essayé sur une vraie liaison lente.
 
+## 1.02 — 2026-12-09
+
+Correctif : le son de réception n'était pas joué sur le PC distant (indicateur de tampon audio écrasé à l'ouverture de la sortie).
+
+## 1.01 — 2026-12-09
+
+Diagnostic du son dans la barre de titre (paquets reçus, niveau, jetés, erreurs).
+
 ## 1.00 — 2026-11-30
 
 Première version publiée (@F5PBG 2026).

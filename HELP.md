@@ -1,6 +1,6 @@
-# WebHamRadioLink 1.00 — help (English) — @F5PBG 2026
+﻿# WebHamRadioLink 1.05 — help (English) — @F5PBG 2026
 
-**Windows** program that remote-controls **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.36 or later, download from https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) from another PC, over the local network or **over the Internet**: radio front panel, receive audio, transmit.
+**Windows** program that remote-controls **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.93 or later for all features below, 1.36 for the TLS link, download from https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) from another PC, over the local network or **over the Internet**: radio front panel, receive audio, transmit.
 
 ![Front panel](docs/face-avant.png)
 
@@ -27,14 +27,16 @@
 - **Mouse**: left click = click; drag = knobs and sliders; **right click** = right click (lock a control, menus); **wheel** = mouse wheel (frequency…). Menus that would open on the radio PC appear on your screen.
 - **Top bar**: choose the **radio** open in HamRadioLink, **Son** (sound) on/off, **Verrouiller** (lock: nothing can be done until the next click), **Réglages** (settings), link status, **PTT**.
 - **Transmit**: hold the PTT button **or the Space bar** (default Windows microphone). PTT is **released** if the press is not renewed (1.2 s), if the link drops, if the window loses focus or if the program closes.
+- **HamRadioLink windows** (HamRadioLink **1.93** or later): every window of the program (amplifier, CAT monitor, menus, equalizer, **log book (journal)** and contact form, settings, display, message boxes, Open / Save as dialogs) appears on your screen, **one floating window each**, with mouse (click, right click, wheel) and **keyboard** (text, Enter, Tab, Shift+Tab, Backspace, Delete, arrows, Home/End, Page up/down, Esc). **Fenêtres** button: opens the **Ampli** (amplifier), the **Moniteur CAT** (CAT monitor) or the **Journal (log)** on the radio PC. Click in the wanted field first to give it focus. Closing a window here closes it on the radio PC (except the log book). **The log book and all its data stay on the radio PC**: nothing is stored on the remote PC. Warning: Delete / Enter in the contact list act as in front of the PC (deletion, opening); a message box left open blocks the radio PC until answered.
+- **Video** (button "Vidéo : auto / pleine / réduite", remembered): **auto** = the server adapts resolution and quality to the measured throughput (up to the real size of the panel); **pleine** (full) = real size, quality 85; **réduite** (reduced) = 800 px, quality 50. With no setting, an old server sends at most 1500 px wide.
 - **Updates**: Réglages > **Mise à jour**: installed version, automatic box (at start-up, at most every 6 h: the new version is downloaded then the program restarts), **Rechercher** (search), **Télécharger et installer** (download and install). The old exe is kept as `.old`.
 
 ## 5. Security and responsibility
-**TLS 1.2** encryption + **verified fingerprint** + user name/password by HMAC-SHA256 challenge (the password never travels); 5 wrong passwords = address **blocked for 10 minutes**; the stored password is protected by Windows. Refused remotely: power off, MENU, SWR measurement. You remain responsible for remote transmission under your country's regulations (licensed operator, supervision, cut-off).
+**TLS 1.2** encryption + **verified fingerprint** + user name/password by HMAC-SHA256 challenge (the password never travels); 5 wrong passwords = address **blocked for 10 minutes**; the stored password is protected by Windows. Depending on the HamRadioLink version, some dangerous keys (power off, SWR measurement) may stay refused remotely. You remain responsible for remote transmission under your country's regulations (licensed operator, supervision, cut-off).
 
 ## See also
 Android app [PhoneHamRadioLink](https://github.com/F5pbgLudovic/PhoneHamRadioLink): same HamRadioLink server and same encrypted link (user name and TLS supported since its version 1.01).
 
 ## Limits
-Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Only one radio is visible at a time (the displayed one), at most 3 clients.
+Tried: virtual radio (TLS, click, PTT, microphone, update). **Not tried**: real radio across the Internet, hours of listening; transmit still has to be validated (start on a dummy load). The picture is a capture of the HamRadioLink window. Windows, log book, keyboard and adaptive video: tried only on a virtual radio (CAT monitor); **not tried**: real log book, file dialogs and message boxes (Windows file dialogs may not react to every click), slow link. Only one radio is visible at a time (the displayed one), at most 3 clients.
 - **Sound diagnostic**: the window title shows every second "son : reçu N paquets, niveau X %, jetés, erreurs" (packets received, peak level, dropped, errors). No sound? If the packet count does not grow, no sound arrives (receive sound card not chosen in HamRadioLink); if "erreurs" grows or "SORTIE AUDIO NON OUVERTE" shows, the problem is this PC's Windows audio output.
