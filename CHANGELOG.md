@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.07 — 2026-12-10
+
+- **Micro du PC** : nouveau réglage **Gain micro (%)** (Réglages > Connexion, 100 = inchangé) et **limiteur doux** sur le son envoyé (plus d'écrêtage dur). Au relâchement du PTT, la barre d'état indique la crête du micro avant gain et signale en rouge une saturation à l'entrée (baisser alors le volume du micro dans Windows).
+- Les nouveaux textes sont traduits dans les 23 langues. Fenêtre des Réglages agrandie.
+
 ## 1.06 — 2026-12-09
 
 - **Interface multilingue** comme HamRadioLink : 23 langues (français, anglais, allemand, espagnol, italien, néerlandais, portugais, polonais, tchèque, slovaque, slovène, croate, hongrois, roumain, bulgare, grec, suédois, danois, norvégien, finnois, estonien, letton, lituanien). Choix dans Réglages > Connexion > Langue, appliqué au prochain démarrage ; au premier lancement, langue de Windows si gérée, sinon anglais.

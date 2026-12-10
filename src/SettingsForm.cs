@@ -8,15 +8,15 @@ namespace WebHamRadioLink
     /// <summary>Réglages à deux onglets : « Connexion » (adresse, port, identifiant, mot de passe, TLS) et « Mise à jour ».</summary>
     class SettingsForm : Form
     {
-        TextBox tbHost, tbPort, tbUser, tbPw; CheckBox chTls, chAuto; ComboBox cbLang;
+        TextBox tbHost, tbPort, tbUser, tbPw; CheckBox chTls, chAuto; ComboBox cbLang; NumericUpDown nuMic;
         Label lbStatus; ProgressBar pb; Button btnSearch, btnInstall;
         Updater.Info found;
 
         public SettingsForm(bool firstTime)
         {
             Text = Tr.T("Réglages") + " — WebHamRadioLink"; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 360); ShowInTaskbar = false;
-            TabControl tabs = new TabControl(); tabs.SetBounds(8, 8, 504, 304); Controls.Add(tabs);
+            ClientSize = new Size(520, 400); ShowInTaskbar = false;
+            TabControl tabs = new TabControl(); tabs.SetBounds(8, 8, 504, 344); Controls.Add(tabs);
             TabPage t1 = new TabPage(Tr.T("Connexion")), t2 = new TabPage(Tr.T("Mise à jour")); tabs.TabPages.Add(t1); tabs.TabPages.Add(t2);
 
             // ---- onglet Connexion
@@ -34,8 +34,10 @@ namespace WebHamRadioLink
             t1.Controls.Add(forget);
             AddLabel(t1, "Langue / Language", 250, 182); cbLang = new ComboBox(); cbLang.DropDownStyle = ComboBoxStyle.DropDownList; cbLang.SetBounds(372, 178, 120, 24); cbLang.MaxDropDownItems = 16;
             foreach (string n in Tr.Names) cbLang.Items.Add(n); cbLang.SelectedIndex = Math.Max(0, Array.IndexOf(Tr.Codes, Tr.Code)); t1.Controls.Add(cbLang);
+            AddLabel(t1, Tr.T("Gain micro (%) — 100 = inchangé"), 14, 216); nuMic = new NumericUpDown(); nuMic.SetBounds(250, 212, 70, 24); nuMic.Minimum = 10; nuMic.Maximum = 200;
+            nuMic.Value = Math.Max(10, Math.Min(200, Cfg.GetInt("micgain", 100))); t1.Controls.Add(nuMic);
             Label note = new Label(); note.Text = Tr.T("Dans HamRadioLink (1.36 ou plus) : bouton Serveur > Télécommande Android. Port en clair (réseau local) ou port TLS (Internet) ; même identifiant et même mot de passe. Pour Internet, ouvrez le port TLS sur votre box vers le PC.") + "\r\n\r\nWebHamRadioLink " + Program.Version + " @F5PBG 2026";
-            note.SetBounds(14, 212, 470, 84); note.ForeColor = SystemColors.GrayText; t1.Controls.Add(note);
+            note.SetBounds(14, 240, 470, 66); note.ForeColor = SystemColors.GrayText; t1.Controls.Add(note);
 
             // ---- onglet Mise à jour
             AddLabel(t2, Tr.T("Version installée") + " : " + Program.Version, 14, 14).Font = new Font(Font.FontFamily, 11f);
@@ -47,8 +49,8 @@ namespace WebHamRadioLink
             btnSearch.Click += delegate { Search(); };
             btnInstall.Click += delegate { Install(); };
 
-            Button ok = new Button(); ok.Text = Tr.T("Enregistrer"); ok.SetBounds(330, 320, 90, 30); ok.Click += delegate { Save(); }; Controls.Add(ok);
-            Button ca = new Button(); ca.Text = Tr.T("Fermer"); ca.SetBounds(426, 320, 86, 30); ca.DialogResult = DialogResult.Cancel; Controls.Add(ca);
+            Button ok = new Button(); ok.Text = Tr.T("Enregistrer"); ok.SetBounds(330, 360, 90, 30); ok.Click += delegate { Save(); }; Controls.Add(ok);
+            Button ca = new Button(); ca.Text = Tr.T("Fermer"); ca.SetBounds(426, 360, 86, 30); ca.DialogResult = DialogResult.Cancel; Controls.Add(ca);
             AcceptButton = ok; CancelButton = ca;
         }
 
@@ -59,7 +61,7 @@ namespace WebHamRadioLink
         {
             int port; if (!int.TryParse(tbPort.Text.Trim(), out port) || port < 1 || port > 65535) { MessageBox.Show(this, Tr.T("Port invalide."), Tr.T("Réglages")); return; }
             if (tbHost.Text.Trim().Length == 0 || tbPw.Text.Length == 0) { MessageBox.Show(this, Tr.T("Adresse et mot de passe sont nécessaires."), Tr.T("Réglages")); return; }
-            Cfg.Set("host", tbHost.Text.Trim()); Cfg.Set("port", port.ToString()); Cfg.Set("user", tbUser.Text.Trim()); Cfg.Password = tbPw.Text; Cfg.SetBool("tls", chTls.Checked); Cfg.SetBool("autoupd", chAuto.Checked);
+            Cfg.Set("host", tbHost.Text.Trim()); Cfg.Set("port", port.ToString()); Cfg.Set("user", tbUser.Text.Trim()); Cfg.Password = tbPw.Text; Cfg.SetBool("tls", chTls.Checked); Cfg.SetBool("autoupd", chAuto.Checked); Cfg.Set("micgain", ((int)nuMic.Value).ToString());
             Cfg.Save();
             string nl = Tr.Codes[Math.Max(0, cbLang.SelectedIndex)];
             if (nl != Tr.Code) { Tr.Code = nl; MessageBox.Show(this, Tr.T("La langue sera appliquée au prochain démarrage de WebHamRadioLink."), "WebHamRadioLink"); }

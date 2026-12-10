@@ -246,6 +246,7 @@ namespace WebHamRadioLink
             if (locked || !hasPtt || !link.Connected || rec != null) return;
             Recorder r = new Recorder();
             if (!r.Start()) { lbState.Text = Tr.T("Émission impossible") + " : " + r.Problem; lbState.ForeColor = Color.FromArgb(255, 120, 100); return; }
+            r.Gain = Math.Max(10, Math.Min(200, Cfg.GetInt("micgain", 100))) / 100f;
             r.Data += delegate(byte[] d) { link.Mic(d); };
             rec = r; link.Ptt(true);
         }
@@ -253,7 +254,18 @@ namespace WebHamRadioLink
         void PttOff()
         {
             link.Ptt(false);
-            Recorder r = rec; rec = null; if (r != null) { try { r.Dispose(); } catch { } }
+            Recorder r = rec; rec = null;
+            if (r != null)
+            {
+                int pk = r.Peak, cl = r.Clips;
+                try { r.Dispose(); } catch { }
+                if (pk > 0)
+                {
+                    double db = 20 * Math.Log10(pk / 32768.0);
+                    lbState.Text = Tr.F("Micro : crête {0} dB avant gain", db.ToString("0")) + (cl > 0 ? " — " + Tr.T("saturé à l'entrée : baissez le volume du micro dans Windows") : "");
+                    lbState.ForeColor = cl > 0 ? Color.FromArgb(255, 120, 100) : Color.FromArgb(170, 190, 210);
+                }
+            }
             view.Release();
         }
 

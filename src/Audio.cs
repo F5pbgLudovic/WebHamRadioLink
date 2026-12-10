@@ -116,6 +116,23 @@ namespace WebHamRadioLink
             return true;
         }
 
+        /// <summary>Gain du micro (réglage « Gain micro », 100 % = inchangé) puis limiteur doux : pas d'écrêtage dur. Crête mesurée avant le gain.</summary>
+        public float Gain = 1f; public volatile int Peak, Clips;
+        void Process(byte[] b)
+        {
+            float g = Gain; int pk = Peak, cl = 0;
+            for (int i = 0; i + 1 < b.Length; i += 2)
+            {
+                short s = (short)(b[i] | b[i + 1] << 8); int a = Math.Abs((int)s); if (a > pk) pk = a; if (a >= 32000) cl++;
+                float v = s / 32768f * g, av = Math.Abs(v);
+                if (av > 0.8f) { v = (v < 0 ? -1f : 1f) * (0.8f + 0.2f * (float)Math.Tanh((av - 0.8f) / 0.2f)); }
+                else if (g == 1f) continue;
+                int o = (int)Math.Round(v * 32767f); if (o > 32767) o = 32767; if (o < -32768) o = -32768;
+                b[i] = (byte)(o & 255); b[i + 1] = (byte)((o >> 8) & 255);
+            }
+            Peak = pk; Clips += cl;
+        }
+
         void Pump()
         {
             int hs = Marshal.SizeOf(typeof(Wave.WAVEHDR));
@@ -126,7 +143,7 @@ namespace WebHamRadioLink
                 {
                     Wave.WAVEHDR w = (Wave.WAVEHDR)Marshal.PtrToStructure(hdr[i], typeof(Wave.WAVEHDR));
                     if ((w.dwFlags & Wave.WHDR_DONE) == 0) continue;
-                    if (w.dwBytesRecorded > 0) { byte[] b = new byte[w.dwBytesRecorded]; Marshal.Copy(buf[i], b, 0, b.Length); Action<byte[]> a = Data; if (a != null) a(b); }
+                    if (w.dwBytesRecorded > 0) { byte[] b = new byte[w.dwBytesRecorded]; Marshal.Copy(buf[i], b, 0, b.Length); Process(b); Action<byte[]> a = Data; if (a != null) a(b); }
                     w.dwFlags &= ~(uint)Wave.WHDR_DONE; w.dwBytesRecorded = 0; Marshal.StructureToPtr(w, hdr[i], false);
                     Wave.waveInAddBuffer(h, hdr[i], hs);
                 }

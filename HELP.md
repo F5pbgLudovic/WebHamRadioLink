@@ -1,4 +1,4 @@
-﻿# WebHamRadioLink 1.05 — help (English) — @F5PBG 2026
+# WebHamRadioLink 1.05 — help (English) — @F5PBG 2026
 
 **Windows** program that remote-controls **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.93 or later for all features below, 1.36 for the TLS link, download from https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) from another PC, over the local network or **over the Internet**: radio front panel, receive audio, transmit.
 
@@ -21,6 +21,7 @@
 ## 3. Remote PC side (WebHamRadioLink)
 1. Download `WebHamRadioLink.exe` from the repository *Releases* and run it (Windows may show a SmartScreen warning: the program is not code-signed, « More info » then « Run anyway »).
 2. **Settings > Connection** (labels shown in French below are translated in your language): address (or Internet name), port (TLS: 7822), user name, password, **encrypted link (TLS)** box, **Langue / Language** (23 languages, applied at next start; on first launch the Windows language if supported, otherwise English). Save.
+   Option : **Mic gain (%)** (100 = unchanged; lower it if the transmitted audio is distorted; after releasing PTT the status bar shows the mic peak level).
 3. **First encrypted connection**: the program shows the certificate **fingerprint**; **compare it with HamRadioLink's**, then answer Yes. It is remembered; if it ever changes the connection is refused (use « Oublier le certificat mémorisé » if the change is expected).
 
 ## 4. Use

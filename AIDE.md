@@ -1,4 +1,4 @@
-﻿# WebHamRadioLink 1.05 — aide (français) — @F5PBG 2026
+# WebHamRadioLink 1.05 — aide (français) — @F5PBG 2026
 
 Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5pbgLudovic/HamRadioLink)** (1.93 ou plus pour toutes les fonctions ci-dessous, 1.36 pour la liaison TLS, à télécharger sur https://github.com/F5pbgLudovic/HamRadioLink/releases/latest) depuis un autre PC, par le réseau local ou **par Internet** : face avant du poste, son de réception, émission.
 
@@ -21,6 +21,7 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 ## 3. Côté PC distant (WebHamRadioLink)
 1. Télécharger `WebHamRadioLink.exe` dans les *Releases* du dépôt, le lancer (Windows peut afficher un avertissement SmartScreen : le programme n'est pas signé, « Informations complémentaires » puis « Exécuter quand même »).
 2. **Réglages > Connexion** : adresse (ou nom Internet), port (TLS : 7822), identifiant, mot de passe, case **Liaison chiffrée (TLS)**, **Langue / Language** (23 langues, appliquée au prochain démarrage ; au premier lancement : langue de Windows si gérée, sinon anglais). Enregistrer.
+   Option : **Gain micro (%)** (100 = inchangé, à baisser si le son émis est saturé ; au relâchement du PTT la barre d'état donne la crête du micro).
 3. **Première connexion chiffrée** : le programme affiche l'**empreinte** du certificat ; la **comparer à celle de HamRadioLink**, puis répondre Oui. Elle est mémorisée ; si elle change plus tard, la connexion est refusée (bouton « Oublier le certificat mémorisé » si le changement est normal).
 
 ## 4. Utilisation
