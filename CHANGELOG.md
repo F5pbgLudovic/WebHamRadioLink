@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.10 — 2026-12-10
+
+- **Bouton « Rechercher HamRadioLink »** (Réglages > Connexion) : recherche automatique d'un serveur HamRadioLink : ports 7800 à 7899 de l'adresse saisie, puis ports 7820 à 7829 de chaque PC du réseau local. Un port n'est retenu que si le serveur répond comme la télécommande ; l'appli indique « en clair » ou « TLS » et reporte adresse, port et TLS dans les Réglages au choix d'une ligne.
+- Textes traduits dans les 23 langues.
+
 ## 1.09 — 2026-12-10
 
 - **Bouton « Tester la connexion »** (Réglages > Connexion) : test pas à pas de ce qui est saisi, sans l'enregistrer : adresse du PC (résolution du nom, réseau local ou public), port (joignable, refusé, délai dépassé), liaison chiffrée TLS (empreinte du certificat, comparée à celle mémorisée), réponse de HamRadioLink, identifiant et mot de passe. Chaque échec donne la cause probable. Le test d'identification compte comme une tentative de connexion côté serveur.
