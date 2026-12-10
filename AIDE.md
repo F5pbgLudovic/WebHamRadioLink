@@ -23,6 +23,7 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
 2. **Réglages > Connexion** : adresse (ou nom Internet), port (TLS : 7822), identifiant, mot de passe, case **Liaison chiffrée (TLS)**, **Langue / Language** (23 langues, appliquée au prochain démarrage ; au premier lancement : langue de Windows si gérée, sinon anglais). Enregistrer.
    Bouton **Réseau LAN (local) / WAN (internet)** : un clic change d'adresse, de port et de TLS, mémorisés pour chaque réseau.
    Option : **Gain micro (%)** (100 = inchangé, à baisser si le son émis est saturé ; au relâchement du PTT la barre d'état donne la crête du micro).
+   Option : Bouton **Tester la connexion** : vérifie l'adresse, le port, le TLS, la réponse de HamRadioLink et le mot de passe, et indique la cause en cas d'échec (port fermé sur la box, mauvais port, case TLS, mot de passe).
 3. **Première connexion chiffrée** : le programme affiche l'**empreinte** du certificat ; la **comparer à celle de HamRadioLink**, puis répondre Oui. Elle est mémorisée ; si elle change plus tard, la connexion est refusée (bouton « Oublier le certificat mémorisé » si le changement est normal).
 
 ## 4. Utilisation

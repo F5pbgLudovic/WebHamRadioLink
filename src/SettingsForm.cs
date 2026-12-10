@@ -43,6 +43,13 @@ namespace WebHamRadioLink
             MigrateNet(); net = Cfg.Get("net", "lan");
             btnNet = new Button(); btnNet.SetBounds(14, 10, 300, 30); btnNet.Click += delegate { StoreNet(); net = net == "wan" ? "lan" : "wan"; LoadNet(); }; t1.Controls.Add(btnNet);
             LoadNet();
+            Button btnTest = new Button(); btnTest.Text = Tr.T("Tester la connexion"); btnTest.SetBounds(324, 10, 168, 30);
+            btnTest.Click += delegate
+            {
+                int p; if (!int.TryParse(tbPort.Text.Trim(), out p) || p < 1 || p > 65535) { MessageBox.Show(this, Tr.T("Port invalide."), Tr.T("Réglages")); return; }
+                using (DiagForm f = new DiagForm(tbHost.Text.Trim(), p, chTls.Checked, tbUser.Text.Trim(), tbPw.Text)) f.ShowDialog(this);
+            };
+            t1.Controls.Add(btnTest);
 
             // ---- onglet Mise à jour
             AddLabel(t2, Tr.T("Version installée") + " : " + Program.Version, 14, 14).Font = new Font(Font.FontFamily, 11f);

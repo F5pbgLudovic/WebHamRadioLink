@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.09 — 2026-12-10
+
+- **Bouton « Tester la connexion »** (Réglages > Connexion) : test pas à pas de ce qui est saisi, sans l'enregistrer : adresse du PC (résolution du nom, réseau local ou public), port (joignable, refusé, délai dépassé), liaison chiffrée TLS (empreinte du certificat, comparée à celle mémorisée), réponse de HamRadioLink, identifiant et mot de passe. Chaque échec donne la cause probable. Le test d'identification compte comme une tentative de connexion côté serveur.
+- Textes traduits dans les 23 langues.
+
 ## 1.08 — 2026-12-10
 
 - **Bouton Réseau WAN (internet) / Réseau LAN (local)** en haut de l'onglet Connexion : un clic bascule entre les deux réseaux ; l'adresse, le port et la case TLS de chacun restent en mémoire. Au premier lancement, les anciens réglages sont rangés dans WAN s'ils étaient en TLS, sinon dans LAN.

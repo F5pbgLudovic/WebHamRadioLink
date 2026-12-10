@@ -23,6 +23,7 @@
 2. **Settings > Connection** (labels shown in French below are translated in your language): address (or Internet name), port (TLS: 7822), user name, password, **encrypted link (TLS)** box, **Langue / Language** (23 languages, applied at next start; on first launch the Windows language if supported, otherwise English). Save.
    **LAN (local) / WAN (Internet) network** button: one click switches address, port and TLS, remembered for each network.
    Option : **Mic gain (%)** (100 = unchanged; lower it if the transmitted audio is distorted; after releasing PTT the status bar shows the mic peak level).
+   Option : **Test connection** button: checks address, port, TLS, HamRadioLink answer and password, and tells the likely cause on failure (port closed on the router, wrong port, TLS box, password).
 3. **First encrypted connection**: the program shows the certificate **fingerprint**; **compare it with HamRadioLink's**, then answer Yes. It is remembered; if it ever changes the connection is refused (use « Oublier le certificat mémorisé » if the change is expected).
 
 ## 4. Use
