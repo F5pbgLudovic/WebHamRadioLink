@@ -49,7 +49,7 @@ namespace WebHamRadioLink
         }
 
         // lit le défi 'C' d'un serveur HamRadioLink : 0 = non, 1 = en clair, 2 = TLS
-        static int Probe(IPAddress ip, int port, string name, int cms)
+        internal static int Probe(IPAddress ip, int port, string name, int cms)
         {
             TcpClient tc = null;
             try

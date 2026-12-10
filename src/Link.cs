@@ -34,7 +34,7 @@ namespace WebHamRadioLink
         volatile bool run, fatal;
         Thread thread;
         BlockingCollection<byte[]> outq = new BlockingCollection<byte[]>();
-        public volatile bool Connected;
+        public volatile bool Connected; public bool Alive { get { return run; } }
         public volatile bool AudioOn = true, VideoOn = true;
         volatile bool pttDown; Thread pttThread;
 

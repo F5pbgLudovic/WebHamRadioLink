@@ -25,6 +25,7 @@ Programme **Windows** qui télécommande **[HamRadioLink](https://github.com/F5p
    Option : **Gain micro (%)** (100 = inchangé, à baisser si le son émis est saturé ; au relâchement du PTT la barre d'état donne la crête du micro).
    Option : Bouton **Tester la connexion** : vérifie l'adresse, le port, le TLS, la réponse de HamRadioLink et le mot de passe, et indique la cause en cas d'échec (port fermé sur la box, mauvais port, case TLS, mot de passe).
    Option : Bouton **Rechercher HamRadioLink** : trouve automatiquement le serveur (ports 7800-7899 de l'adresse saisie, 7820-7829 sur le réseau local) et reporte adresse, port et TLS.
+   Option : Si la liaison est perdue en réseau LAN, l'appli cherche seule HamRadioLink sur le réseau local (diffusion UDP, ou ports 7820-7829) et met les réglages à jour s'il n'y en a qu'un.
 3. **Première connexion chiffrée** : le programme affiche l'**empreinte** du certificat ; la **comparer à celle de HamRadioLink**, puis répondre Oui. Elle est mémorisée ; si elle change plus tard, la connexion est refusée (bouton « Oublier le certificat mémorisé » si le changement est normal).
 
 ## 4. Utilisation

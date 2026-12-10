@@ -71,6 +71,7 @@ namespace WebHamRadioLink
     class MainForm : Form
     {
         readonly Link link = new Link();
+        volatile bool finding, closing; DateTime offlineSince = DateTime.MinValue, lastFind = DateTime.MinValue;   // recherche automatique sur le réseau local
         readonly FaceView view = new FaceView();
         readonly ComboBox cbRadio = new ComboBox();
         readonly Button btnSound = new Button(), btnLock = new Button(), btnSet = new Button(), btnWin = new Button(), btnQual = new Button(), btnPtt = new Button();
@@ -118,6 +119,34 @@ namespace WebHamRadioLink
                 Invoke(new Action(delegate { yes = MessageBox.Show(this, Tr.F("Première connexion chiffrée à {0}.\n\nEmpreinte SHA-256 du certificat du serveur :\n{1}\n\nComparez-la à celle affichée dans HamRadioLink (Serveur > Télécommande Android). Faire confiance à ce serveur ?", Cfg.Get("host", ""), fp), Tr.T("Certificat du serveur"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }));
                 return yes;
             };
+            // pas de liaison depuis plus de 15 s (réseau « LAN », mot de passe non refusé) : recherche silencieuse de HamRadioLink sur le réseau local, au plus toutes les 2 minutes
+            System.Windows.Forms.Timer finder = new System.Windows.Forms.Timer(); finder.Interval = 3000;
+            finder.Tick += delegate
+            {
+                if (link.Connected || !link.Alive || finding || Cfg.Get("host", "").Length == 0 || Cfg.Get("net", Cfg.GetBool("tls", false) ? "wan" : "lan") != "lan") { if (link.Connected) offlineSince = DateTime.MinValue; return; }
+                if (offlineSince == DateTime.MinValue) { offlineSince = DateTime.Now; return; }
+                if ((DateTime.Now - offlineSince).TotalSeconds < 15 || (DateTime.Now - lastFind).TotalSeconds < 120) return;
+                finding = true; lastFind = DateTime.Now; string cur = Cfg.Get("host", "") + ":" + Cfg.GetInt("port", 7820);
+                Thread th = new Thread(delegate()
+                {
+                    List<AutoFind.Hit> hits = null; try { hits = AutoFind.Lan(delegate { return closing; }, Cfg.GetBool("tls", false)); } catch { }
+                    Ui(delegate
+                    {
+                        finding = false; if (hits == null || link.Connected || closing) return;
+                        foreach (AutoFind.Hit h in hits) if (h.Host + ":" + h.Port == cur) return;   // le serveur actuel répond : le problème est ailleurs (mot de passe, TLS…)
+                        if (hits.Count == 1)
+                        {
+                            AutoFind.Hit h = hits[0];
+                            Cfg.Set("host", h.Host); Cfg.Set("port", h.Port.ToString()); Cfg.SetBool("tls", h.Tls); Cfg.Set("net", "lan");
+                            Cfg.Set("lan.host", h.Host); Cfg.Set("lan.port", h.Port.ToString()); Cfg.SetBool("lan.tls", h.Tls); Cfg.Save();
+                            Connect(); lbState.Text = Tr.F("HamRadioLink trouvé : {0}:{1}", h.Host, h.Port); lbState.ForeColor = Color.FromArgb(70, 224, 112);
+                        }
+                        else if (hits.Count > 1) { lbState.Text = Tr.T("Plusieurs HamRadioLink trouvés : Réglages > Rechercher"); lbState.ForeColor = Color.FromArgb(255, 180, 60); }
+                    });
+                });
+                th.IsBackground = true; th.Start();
+            };
+            finder.Start();
             System.Windows.Forms.Timer diag = new System.Windows.Forms.Timer(); diag.Interval = 1000;
             diag.Tick += delegate
             {
@@ -127,7 +156,7 @@ namespace WebHamRadioLink
             };
             diag.Start();
             Shown += delegate { Start(); };
-            FormClosing += delegate { PttOff(); link.Stop(); try { if (player != null) player.Dispose(); } catch { } };
+            FormClosing += delegate { closing = true; PttOff(); link.Stop(); try { if (player != null) player.Dispose(); } catch { } };
             Deactivate += delegate { PttOff(); };
         }
 

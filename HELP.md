@@ -25,6 +25,7 @@
    Option : **Mic gain (%)** (100 = unchanged; lower it if the transmitted audio is distorted; after releasing PTT the status bar shows the mic peak level).
    Option : **Test connection** button: checks address, port, TLS, HamRadioLink answer and password, and tells the likely cause on failure (port closed on the router, wrong port, TLS box, password).
    Option : **Search HamRadioLink** button: finds the server automatically (ports 7800-7899 of the typed address, 7820-7829 on the local network) and fills in address, port and TLS.
+   Option : If the link is lost on the LAN network, the app searches the local network for HamRadioLink by itself (UDP broadcast, or ports 7820-7829) and updates the settings if exactly one is found.
 3. **First encrypted connection**: the program shows the certificate **fingerprint**; **compare it with HamRadioLink's**, then answer Yes. It is remembered; if it ever changes the connection is refused (use « Oublier le certificat mémorisé » if the change is expected).
 
 ## 4. Use

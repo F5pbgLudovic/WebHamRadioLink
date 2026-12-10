@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.11 — 2026-12-10
+
+- **Recherche automatique quand la liaison est perdue** (plus de 15 s, réseau « LAN » seulement, au plus toutes les 2 min, pas après un refus de mot de passe) : découverte par diffusion UDP (« HRL? », port 7823 ; HamRadioLink 1.97 ou plus), sinon balayage TCP des ports 7820 à 7829 du réseau local. Un seul serveur trouvé : réglages LAN mis à jour et liaison relancée ; plusieurs : message « Plusieurs HamRadioLink trouvés ».
+- Textes traduits dans les 23 langues.
+
 ## 1.10 — 2026-12-10
 
 - **Bouton « Rechercher HamRadioLink »** (Réglages > Connexion) : recherche automatique d'un serveur HamRadioLink : ports 7800 à 7899 de l'adresse saisie, puis ports 7820 à 7829 de chaque PC du réseau local. Un port n'est retenu que si le serveur répond comme la télécommande ; l'appli indique « en clair » ou « TLS » et reporte adresse, port et TLS dans les Réglages au choix d'une ligne.
