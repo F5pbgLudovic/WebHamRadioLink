@@ -15,8 +15,8 @@ namespace WebHamRadioLink
         public SettingsForm(bool firstTime)
         {
             Text = Tr.T("Réglages") + " — WebHamRadioLink"; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 400); ShowInTaskbar = false;
-            TabControl tabs = new TabControl(); tabs.SetBounds(8, 8, 504, 344); Controls.Add(tabs);
+            ClientSize = new Size(520, 440); ShowInTaskbar = false;
+            TabControl tabs = new TabControl(); tabs.SetBounds(8, 8, 504, 384); Controls.Add(tabs);
             TabPage t1 = new TabPage(Tr.T("Connexion")), t2 = new TabPage(Tr.T("Mise à jour")); tabs.TabPages.Add(t1); tabs.TabPages.Add(t2);
 
             // ---- onglet Connexion
@@ -38,6 +38,11 @@ namespace WebHamRadioLink
             nuMic.Value = Math.Max(10, Math.Min(200, Cfg.GetInt("micgain", 100))); t1.Controls.Add(nuMic);
             Label note = new Label(); note.Text = Tr.T("Dans HamRadioLink (1.36 ou plus) : bouton Serveur > Télécommande Android. Port en clair (réseau local) ou port TLS (Internet) ; même identifiant et même mot de passe. Pour Internet, ouvrez le port TLS sur votre box vers le PC.") + "\r\n\r\nWebHamRadioLink " + Program.Version + " @F5PBG 2026";
             note.SetBounds(14, 240, 470, 66); note.ForeColor = SystemColors.GrayText; t1.Controls.Add(note);
+            foreach (Control c in t1.Controls) c.Top += 40;
+            // bouton réseau : LAN (local) ou WAN (Internet) ; adresse, port et TLS de chaque réseau restent en mémoire
+            MigrateNet(); net = Cfg.Get("net", "lan");
+            btnNet = new Button(); btnNet.SetBounds(14, 10, 300, 30); btnNet.Click += delegate { StoreNet(); net = net == "wan" ? "lan" : "wan"; LoadNet(); }; t1.Controls.Add(btnNet);
+            LoadNet();
 
             // ---- onglet Mise à jour
             AddLabel(t2, Tr.T("Version installée") + " : " + Program.Version, 14, 14).Font = new Font(Font.FontFamily, 11f);
@@ -49,9 +54,26 @@ namespace WebHamRadioLink
             btnSearch.Click += delegate { Search(); };
             btnInstall.Click += delegate { Install(); };
 
-            Button ok = new Button(); ok.Text = Tr.T("Enregistrer"); ok.SetBounds(330, 360, 90, 30); ok.Click += delegate { Save(); }; Controls.Add(ok);
-            Button ca = new Button(); ca.Text = Tr.T("Fermer"); ca.SetBounds(426, 360, 86, 30); ca.DialogResult = DialogResult.Cancel; Controls.Add(ca);
+            Button ok = new Button(); ok.Text = Tr.T("Enregistrer"); ok.SetBounds(330, 400, 90, 30); ok.Click += delegate { Save(); }; Controls.Add(ok);
+            Button ca = new Button(); ca.Text = Tr.T("Fermer"); ca.SetBounds(426, 400, 86, 30); ca.DialogResult = DialogResult.Cancel; Controls.Add(ca);
             AcceptButton = ok; CancelButton = ca;
+        }
+
+        string net = "lan"; Button btnNet;
+        // anciens réglages (host / port / tls) : rangés dans le réseau qui leur correspond (TLS = WAN)
+        static void MigrateNet()
+        {
+            if (Cfg.Get("net", "").Length > 0) return;
+            string n = Cfg.GetBool("tls", false) ? "wan" : "lan";
+            Cfg.Set("net", n); Cfg.Set(n + ".host", Cfg.Get("host", "")); Cfg.Set(n + ".port", Cfg.GetInt("port", n == "wan" ? 7822 : 7820).ToString()); Cfg.SetBool(n + ".tls", n == "wan");
+            Cfg.Save();
+        }
+        void StoreNet() { int p; if (!int.TryParse(tbPort.Text.Trim(), out p)) p = net == "wan" ? 7822 : 7820; Cfg.Set(net + ".host", tbHost.Text.Trim()); Cfg.Set(net + ".port", p.ToString()); Cfg.SetBool(net + ".tls", chTls.Checked); }
+        void LoadNet()
+        {
+            bool w = net == "wan";
+            tbHost.Text = Cfg.Get(net + ".host", ""); tbPort.Text = Cfg.GetInt(net + ".port", w ? 7822 : 7820).ToString(); chTls.Checked = Cfg.GetBool(net + ".tls", w);
+            btnNet.Text = w ? Tr.T("Réseau WAN (internet)") : Tr.T("Réseau LAN (local)"); btnNet.BackColor = w ? Color.FromArgb(255, 220, 170) : Color.FromArgb(190, 230, 190);
         }
 
         static Label AddLabel(Control p, string t, int x, int y) { Label l = new Label(); l.Text = t; l.AutoSize = true; l.Location = new Point(x, y); p.Controls.Add(l); return l; }
@@ -61,6 +83,7 @@ namespace WebHamRadioLink
         {
             int port; if (!int.TryParse(tbPort.Text.Trim(), out port) || port < 1 || port > 65535) { MessageBox.Show(this, Tr.T("Port invalide."), Tr.T("Réglages")); return; }
             if (tbHost.Text.Trim().Length == 0 || tbPw.Text.Length == 0) { MessageBox.Show(this, Tr.T("Adresse et mot de passe sont nécessaires."), Tr.T("Réglages")); return; }
+            StoreNet(); Cfg.Set("net", net);
             Cfg.Set("host", tbHost.Text.Trim()); Cfg.Set("port", port.ToString()); Cfg.Set("user", tbUser.Text.Trim()); Cfg.Password = tbPw.Text; Cfg.SetBool("tls", chTls.Checked); Cfg.SetBool("autoupd", chAuto.Checked); Cfg.Set("micgain", ((int)nuMic.Value).ToString());
             Cfg.Save();
             string nl = Tr.Codes[Math.Max(0, cbLang.SelectedIndex)];

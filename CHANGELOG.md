@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.08 — 2026-12-10
+
+- **Bouton Réseau WAN (internet) / Réseau LAN (local)** en haut de l'onglet Connexion : un clic bascule entre les deux réseaux ; l'adresse, le port et la case TLS de chacun restent en mémoire. Au premier lancement, les anciens réglages sont rangés dans WAN s'ils étaient en TLS, sinon dans LAN.
+
 ## 1.07 — 2026-12-10
 
 - **Micro du PC** : nouveau réglage **Gain micro (%)** (Réglages > Connexion, 100 = inchangé) et **limiteur doux** sur le son envoyé (plus d'écrêtage dur). Au relâchement du PTT, la barre d'état indique la crête du micro avant gain et signale en rouge une saturation à l'entrée (baisser alors le volume du micro dans Windows).
